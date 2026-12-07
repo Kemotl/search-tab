@@ -262,11 +262,11 @@ html.stealth.hidecur,html.stealth.hidecur *{cursor:auto!important}
 .dock small{font-size:.6rem;font-weight:700;opacity:.85}
 .dock button.on{color:#fff}
 .dock button{position:relative;z-index:1;transform:translateY(calc(var(--m,0)*-10px)) scale(calc(1 + var(--m,0)*.42));will-change:transform}
-.dock{transition:transform .5s cubic-bezier(.25,1.5,.45,1)}
+.dock{transition:transform .5s cubic-bezier(.25,1.5,.45,1);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .dock.press{transform:scale(1.035,1.12)}
 #dk-pill{position:absolute;z-index:0;top:4px;bottom:4px;left:0;width:0;border-radius:22px;pointer-events:none;background:linear-gradient(135deg,var(--a),var(--a2));box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -8px 14px rgba(0,0,0,.14),0 6px 18px var(--glow);transition:left .55s cubic-bezier(.25,1.4,.45,1),width .55s cubic-bezier(.25,1.4,.45,1)}
 .dock.press #dk-pill{transition:none}
-#dk-lens{position:absolute;z-index:0;top:50%;left:0;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(circle,rgba(255,255,255,.38) 0,var(--a2) 28%,transparent 68%);mix-blend-mode:screen;filter:blur(6px)}
+#dk-lens{position:absolute;z-index:0;top:50%;left:0;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(circle,rgba(255,255,255,.38) 0,var(--a2) 28%,transparent 68%);mix-blend-mode:screen}
 .dock.press #dk-lens{opacity:.75}
 html[data-perf=fast] #dk-lens{display:none}
 .card,#top{scroll-margin-top:84px}
@@ -1391,17 +1391,19 @@ function voiceBind(){const sel=$('#nt-vl');sel.value=get('kemo_voice_lang')||'ar
   pill.style.left=n.l+'px';pill.style.width=n.w+'px';cur=n}
  new MutationObserver(()=>place(true)).observe(dk,{subtree:true,attributes:true,attributeFilter:['class']});
  addEventListener('resize',()=>place(false));addEventListener('load',()=>place(false));setTimeout(()=>place(false),400);setTimeout(()=>place(false),1500);
- let down=false,tx=0,cx=0,raf=0,m=[],lastIdx=-1;
- const rel=x=>x-dk.getBoundingClientRect().left;
- const idxAt=x=>{let best=0,bd=1e9;bt().forEach((b,i)=>{const d=Math.abs(b.offsetLeft+b.offsetWidth/2-x);if(d<bd){bd=d;best=i}});return best};
- function loop(){const B=bt(),W=dk.offsetWidth,sig=W/5.2;let busy=down;
-  if(down){const prev=cx;cx+=(tx-cx)*.32;const vel=Math.abs(tx-cx),act=dk.querySelector('button.on')||B[0],aw=act.offsetWidth,w=aw*1.08+Math.min(34,vel*.9),l=Math.max(3,Math.min(W-3-w,cx-w/2));pill.style.left=l+'px';pill.style.width=w+'px';cur={l,w};lens.style.transform='translate3d('+Math.max(10,Math.min(W-10,cx))+'px,0,0)'}
-  B.forEach((b,i)=>{const c=b.offsetLeft+b.offsetWidth/2,d=(c-cx)/sig,t=down?Math.exp(-d*d):0;m[i]=(m[i]||0)+(t-(m[i]||0))*(down?.28:.2);if(Math.abs(m[i])<.004&&!down)m[i]=0;else busy=true;b.style.setProperty('--m',m[i].toFixed(3))});
+ let down=false,tx=0,cx=0,raf=0,m=[],lastIdx=-1,L0=0,W=0,C=[],AW=64;
+ const rel=x=>x-L0;
+ const idxAt=x=>{let best=0,bd=1e9;for(let i=0;i<C.length;i++){const d=Math.abs(C[i]-x);if(d<bd){bd=d;best=i}}return best};
+ const B0=()=>bt();
+ function loop(){const B=B0(),sig=W/5.2;let busy=down;
+  if(down){cx+=(tx-cx)*.34;const vel=Math.abs(tx-cx),w=AW*1.08+Math.min(34,vel*.9),l=Math.max(3,Math.min(W-3-w,cx-w/2));pill.style.left=l+'px';pill.style.width=w+'px';cur={l,w};lens.style.transform='translate3d('+Math.max(10,Math.min(W-10,cx))+'px,0,0)'}
+  for(let i=0;i<B.length;i++){const d=(C[i]-cx)/sig,t=down?Math.exp(-d*d):0,v=m[i]||0;let n=v+(t-v)*(down?.3:.2);if(!down&&n<.004)n=0;else busy=true;if(n!==v||!down){m[i]=n;B[i].style.setProperty('--m',n.toFixed(3))}}
   raf=busy?requestAnimationFrame(loop):0}
  const kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};
- dk.addEventListener('pointerdown',e=>{if(e.button>0)return;down=true;pill.getAnimations().forEach(x=>x.cancel());tx=cx=rel(e.clientX);lastIdx=idxAt(tx);try{dk.setPointerCapture(e.pointerId)}catch(_){}dk.classList.add('press');kick()});
- dk.addEventListener('pointermove',e=>{if(!down)return;tx=rel(e.clientX);const i=idxAt(tx);if(i!==lastIdx){lastIdx=i;try{navigator.vibrate&&CFG.hap&&navigator.vibrate(5)}catch(_){}}});
- const end=e=>{if(!down)return;down=false;const x=rel(e.clientX),B=bt(),b=B[idxAt(x)];dk.classList.remove('press');pill.getBoundingClientRect();if(e.type==='pointerup'&&b){b.click()}setTimeout(()=>{place(false)},0);kick()};
+ dk.addEventListener('pointerdown',e=>{if(e.button>0)return;L0=dk.getBoundingClientRect().left;W=dk.offsetWidth;const B=bt();C=B.map(b=>b.offsetLeft+b.offsetWidth/2);const act=dk.querySelector('button.on')||B[0];AW=act.offsetWidth;down=true;pill.getAnimations().forEach(x=>x.cancel());tx=cx=rel(e.clientX);lastIdx=idxAt(tx);try{dk.setPointerCapture(e.pointerId)}catch(_){}dk.classList.add('press');kick()});
+ dk.addEventListener('pointermove',e=>{if(!down)return;tx=rel(e.clientX);const i=idxAt(tx);if(i!==lastIdx){lastIdx=i;try{navigator.vibrate&&CFG.hap&&navigator.vibrate(5)}catch(_){}}},{passive:true});
+ dk.addEventListener('touchstart',e=>{e.preventDefault()},{passive:false});dk.addEventListener('touchmove',e=>{e.preventDefault()},{passive:false});dk.addEventListener('contextmenu',e=>e.preventDefault());
+ const end=e=>{if(!down)return;down=false;const x=rel(e.clientX),b=bt()[idxAt(x)];dk.classList.remove('press');pill.getBoundingClientRect();if(e.type==='pointerup'&&b){b.click()}setTimeout(()=>{place(false)},0);kick()};
  dk.addEventListener('pointerup',end);dk.addEventListener('pointercancel',end);
 })();
 /* icons init */
