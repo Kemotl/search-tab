@@ -261,14 +261,14 @@ html.stealth.hidecur,html.stealth.hidecur *{cursor:auto!important}
 .dock button{flex:1;flex-direction:column;gap:0;border:0;background:none;box-shadow:none;padding:4px 2px;min-height:48px;border-radius:18px;text-transform:none;font-size:1.25rem;line-height:1.1}
 .dock small{font-size:.6rem;font-weight:700;opacity:.85}
 .dock button.on{color:#fff}
-.dock button{position:relative;z-index:1;transform:translateY(calc(var(--m,0)*-9px)) scale(calc(1 + var(--m,0)*.4));transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
-.dock.press button{transition:transform .09s linear}
-.dock{transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
-.dock.press{transform:scale(1.03,1.1)}
-#dk-pill{position:absolute;z-index:0;top:4px;bottom:4px;left:0;width:0;border-radius:20px;pointer-events:none;background:linear-gradient(135deg,var(--a),var(--a2));box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -8px 14px rgba(0,0,0,.14),0 6px 18px var(--glow)}
-#dk-lens{position:absolute;z-index:2;top:50%;left:0;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;pointer-events:none;opacity:0;scale:.4;transition:opacity .2s,scale .35s cubic-bezier(.3,1.7,.5,1);background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.6),rgba(255,255,255,.1) 55%,rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 2px 3px rgba(255,255,255,.6),inset 0 -6px 12px rgba(120,160,255,.25),0 8px 24px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(2px) saturate(1.7) brightness(1.2);backdrop-filter:blur(2px) saturate(1.7) brightness(1.2)}
-.dock.press #dk-lens{opacity:1;scale:1}
-html[data-perf=fast] #dk-lens{-webkit-backdrop-filter:none;backdrop-filter:none}
+.dock button{position:relative;z-index:1;transform:translateY(calc(var(--m,0)*-10px)) scale(calc(1 + var(--m,0)*.42));will-change:transform}
+.dock{transition:transform .5s cubic-bezier(.25,1.5,.45,1)}
+.dock.press{transform:scale(1.035,1.12)}
+#dk-pill{position:absolute;z-index:0;top:4px;bottom:4px;left:0;width:0;border-radius:22px;pointer-events:none;background:linear-gradient(135deg,var(--a),var(--a2));box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -8px 14px rgba(0,0,0,.14),0 6px 18px var(--glow);transition:left .55s cubic-bezier(.25,1.4,.45,1),width .55s cubic-bezier(.25,1.4,.45,1)}
+.dock.press #dk-pill{transition:none}
+#dk-lens{position:absolute;z-index:0;top:50%;left:0;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(circle,rgba(255,255,255,.38) 0,var(--a2) 28%,transparent 68%);mix-blend-mode:screen;filter:blur(6px)}
+.dock.press #dk-lens{opacity:.75}
+html[data-perf=fast] #dk-lens{display:none}
 .card,#top{scroll-margin-top:84px}
 html{scroll-behavior:smooth}
 /* perf levels */
@@ -1386,19 +1386,24 @@ function voiceBind(){const sel=$('#nt-vl');sel.value=get('kemo_voice_lang')||'ar
 /* ============ 23. LIQUID DOCK ============ */
 (()=>{const dk=$('#dock'),pill=$('#dk-pill'),lens=$('#dk-lens'),bt=()=>[...dk.querySelectorAll('button')];let cur=null;
  const box=b=>({l:b.offsetLeft,w:b.offsetWidth});
- function place(anim){if(!dk.offsetWidth)return;const b=dk.querySelector('button.on');if(!b)return;const n=box(b);if(anim&&cur&&!RM&&(cur.l!==n.l)){const a=cur,lo=Math.min(a.l,n.l),span=Math.abs(n.l-a.l)+Math.max(a.w,n.w);pill.getAnimations().forEach(x=>x.cancel());pill.animate([{left:a.l+'px',width:a.w+'px'},{left:lo+'px',width:span+'px',offset:.42},{left:n.l+'px',width:n.w+'px'}],{duration:560,easing:'cubic-bezier(.3,1.25,.5,1)'})}
+ function place(anim){if(!dk.offsetWidth||dk.classList.contains('press'))return;const b=dk.querySelector('button.on');if(!b)return;const n=box(b);
+  if(anim&&cur&&!RM&&Math.abs(cur.l-n.l)>2){const a=cur,lo=Math.min(a.l,n.l),span=Math.abs(n.l-a.l)+Math.max(a.w,n.w);pill.getAnimations().forEach(x=>x.cancel());pill.animate([{left:a.l+'px',width:a.w+'px'},{left:lo+'px',width:span+'px',offset:.45},{left:n.l+'px',width:n.w+'px'}],{duration:600,easing:'cubic-bezier(.25,1.2,.45,1)'})}
   pill.style.left=n.l+'px';pill.style.width=n.w+'px';cur=n}
  new MutationObserver(()=>place(true)).observe(dk,{subtree:true,attributes:true,attributeFilter:['class']});
  addEventListener('resize',()=>place(false));addEventListener('load',()=>place(false));setTimeout(()=>place(false),400);setTimeout(()=>place(false),1500);
- let down=false,px=0;
- const mag=x=>{const r=dk.getBoundingClientRect();bt().forEach(b=>{const c=r.left+b.offsetLeft+b.offsetWidth/2,d=(x-c)/(r.width/4.2);b.style.setProperty('--m',Math.exp(-d*d*1.1).toFixed(3))});lens.style.left=Math.max(20,Math.min(r.width-20,x-r.left))+'px'};
- const nearest=x=>{const r=dk.getBoundingClientRect();let best=null,bd=1e9;bt().forEach(b=>{const d=Math.abs(r.left+b.offsetLeft+b.offsetWidth/2-x);if(d<bd){bd=d;best=b}});return best};
- dk.addEventListener('pointerdown',e=>{if(e.button>0)return;down=true;px=e.clientX;try{dk.setPointerCapture(e.pointerId)}catch(_){}dk.classList.add('press');mag(e.clientX);try{navigator.vibrate&&CFG.hap&&navigator.vibrate(8)}catch(_){}});
- dk.addEventListener('pointermove',e=>{if(down)mag(e.clientX)});
- const end=e=>{if(!down)return;down=false;dk.classList.remove('press');bt().forEach(b=>b.style.setProperty('--m',0));if(e.type==='pointerup'){const b=nearest(e.clientX);b&&b.click()}};
+ let down=false,tx=0,cx=0,raf=0,m=[],lastIdx=-1;
+ const rel=x=>x-dk.getBoundingClientRect().left;
+ const idxAt=x=>{let best=0,bd=1e9;bt().forEach((b,i)=>{const d=Math.abs(b.offsetLeft+b.offsetWidth/2-x);if(d<bd){bd=d;best=i}});return best};
+ function loop(){const B=bt(),W=dk.offsetWidth,sig=W/5.2;let busy=down;
+  if(down){const prev=cx;cx+=(tx-cx)*.32;const vel=Math.abs(tx-cx),act=dk.querySelector('button.on')||B[0],aw=act.offsetWidth,w=aw*1.08+Math.min(34,vel*.9),l=Math.max(3,Math.min(W-3-w,cx-w/2));pill.style.left=l+'px';pill.style.width=w+'px';cur={l,w};lens.style.transform='translate3d('+Math.max(10,Math.min(W-10,cx))+'px,0,0)'}
+  B.forEach((b,i)=>{const c=b.offsetLeft+b.offsetWidth/2,d=(c-cx)/sig,t=down?Math.exp(-d*d):0;m[i]=(m[i]||0)+(t-(m[i]||0))*(down?.28:.2);if(Math.abs(m[i])<.004&&!down)m[i]=0;else busy=true;b.style.setProperty('--m',m[i].toFixed(3))});
+  raf=busy?requestAnimationFrame(loop):0}
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};
+ dk.addEventListener('pointerdown',e=>{if(e.button>0)return;down=true;pill.getAnimations().forEach(x=>x.cancel());tx=cx=rel(e.clientX);lastIdx=idxAt(tx);try{dk.setPointerCapture(e.pointerId)}catch(_){}dk.classList.add('press');kick()});
+ dk.addEventListener('pointermove',e=>{if(!down)return;tx=rel(e.clientX);const i=idxAt(tx);if(i!==lastIdx){lastIdx=i;try{navigator.vibrate&&CFG.hap&&navigator.vibrate(5)}catch(_){}}});
+ const end=e=>{if(!down)return;down=false;const x=rel(e.clientX),B=bt(),b=B[idxAt(x)];dk.classList.remove('press');pill.getBoundingClientRect();if(e.type==='pointerup'&&b){b.click()}setTimeout(()=>{place(false)},0);kick()};
  dk.addEventListener('pointerup',end);dk.addEventListener('pointercancel',end);
 })();
-
 /* icons init */
 (()=>{$('#x-prev').innerHTML=IC.prev;$('#x-next').innerHTML=IC.next;$('#x-shuf').innerHTML=IC.shuf;playBtn.innerHTML=A.paused?IC.play:IC.pause;$('#mini-p').innerHTML=A.paused?IC.play:IC.pause;repUI();favUI()})();
 </script>
