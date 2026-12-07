@@ -80,7 +80,14 @@ label{display:block}
 .av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;border:3px solid var(--bg);animation:spin 7s linear infinite reverse}
 @keyframes spin{to{transform:rotate(360deg)}}
 #greet{font-size:1.05rem}
-#clock{font-size:clamp(2.8rem,11vw,5.2rem);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 4px 30px var(--glow)}
+#clockw{display:flex;flex-direction:column;align-items:center;gap:10px}
+#clock{font-size:clamp(3.2rem,13vw,5.8rem);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.62) 52%,rgba(255,255,255,.2) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.32);filter:drop-shadow(0 6px 26px var(--glow))}
+#ck-ap{font-size:.2em;font-weight:700;letter-spacing:.06em;margin-left:.35em;vertical-align:top;position:relative;top:.45em;opacity:.8;-webkit-text-fill-color:rgba(255,255,255,.75);-webkit-text-stroke:0}
+#ticks{display:flex;justify-content:space-between;align-items:flex-end;width:clamp(230px,72vw,380px);height:16px}
+#ticks i{display:block;width:2px;height:8px;border-radius:2px;background:rgba(255,255,255,.2);transition:background .35s,box-shadow .35s,transform .35s}
+#ticks i:nth-child(5n+1){height:15px;width:2.5px;background:rgba(255,255,255,.34)}
+#ticks i.on{background:rgba(255,255,255,.92);box-shadow:0 0 8px var(--a),0 0 2px #fff;transform:scaleY(1.12)}
+html[data-perf=fast] #clock{filter:none}
 .sw{position:relative;width:min(700px,100%);z-index:30}
 .sbox{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 8px;border-radius:99px}
 .sbox input{background:transparent;border:0;box-shadow:none!important;flex:1;font-size:1.05rem}
@@ -298,7 +305,7 @@ main,.top{max-width:var(--mw,1100px)}
 .card{padding:var(--pad,18px)}
 #lyrics-text{text-align:var(--la,center)}
 .nw .wd{color:var(--fg)}
-.hide-clock #clock,.hide-greet #greet,.hide-wx #wxw,.hide-chips #engines,.hide-ql #ql,.hide-player #player,.hide-lyrics #lyrics-box,.hide-focus #focus,.hide-hud .hud{display:none!important}
+.hide-clock #clockw,.hide-greet #greet,.hide-wx #wxw,.hide-chips #engines,.hide-ql #ql,.hide-player #player,.hide-lyrics #lyrics-box,.hide-focus #focus,.hide-hud .hud{display:none!important}
 .nosticky .top{position:relative;top:0}
 .noblobs .blobs,.nopart #fx,.novis #vis{display:none}
 .nolabels .dock small{display:none}
@@ -489,7 +496,7 @@ html.boot .hero>.av{animation-delay:1.2s,0s}
   <section class="hero" id="top">
     <div class="av"><img src="sasd.jpg" alt="Kemo_otak"></div>
     <p class="mute" id="greet">Hello</p>
-    <div id="clock">--:--</div>
+    <div id="clockw"><div id="clock"><span id="ck-t">--:--</span><sup id="ck-ap"></sup></div><div id="ticks" aria-hidden="true"></div></div>
     <p class="mute" id="dline"><span id="date"></span><span id="wxw"> · <span id="wx">…</span></span></p>
 
     <div class="sw">
@@ -743,7 +750,7 @@ const CFG_DEF={ui:PH?.9:1,font:'def',blur:1,gl:1,rad:22,dim:.58,mw:1100,dens:'no
  hide:{clock:false,greet:false,wx:false,chips:false,ql:false,player:false,lyrics:false,focus:false,hud:false},
  sticky:true,tabs:true,dlabels:true,newtab:false,sugg:true,cust:'',hint:true,
  sync:true,words:true,lalign:'center',vis:true,resume:true,
- pm:{focus:25,short:5,long:15,auto:false},
+ h24:false,pm:{focus:25,short:5,long:15,auto:false},
  ai:{sys:"You are an AI assistant in Kemo_otak's command center. Keep answers short.",mem:10,temp:.7,ctl:true,auto:false}};
 const isO=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const mg=(d,s)=>{const o={};for(const k in d)o[k]=isO(d[k])?mg(d[k],isO(s)?s[k]:undefined):d[k];if(isO(s))for(const k in s)if(!isO(d[k]))o[k]=s[k];return o};
@@ -795,7 +802,9 @@ $('#mot').onclick=()=>{set('motion',RM?'on':'off');location.reload()};
 
 /* ============ 3. CLOCK, WEATHER, STREAK ============ */
 let _c='',_d='';
-function tick(){const d=new Date(),h=d.getHours(),c=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});if(c!==_c){_c=c;$('#clock').textContent=c;const dd=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});if(dd!==_d){_d=dd;$('#date').textContent=dd}$('#greet').textContent=h<5?'Still up, Kemo?':h<12?'Good morning, Kemo':h<18?'Good afternoon, Kemo':'Good evening, Kemo'}}
+const TK=(()=>{const w=$('#ticks');for(let i=0;i<60;i++)w.append(document.createElement('i'));return w.children})();let _sl=-1;
+function tick(){const d=new Date(),h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0'),s=d.getSeconds();if(s<_sl)for(let i=0;i<60;i++)TK[i].classList.remove('on');TK[s].classList.add('on');if(_sl<0)for(let i=0;i<s;i++)TK[i].classList.add('on');_sl=s;
+ const c=CFG.h24?String(h).padStart(2,'0')+':'+m:((h%12)||12)+':'+m,ap=CFG.h24?'':(h<12?'AM':'PM');if(c+ap!==_c){_c=c+ap;$('#ck-t').textContent=c;$('#ck-ap').textContent=ap;const dd=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});if(dd!==_d){_d=dd;$('#date').textContent=dd}$('#greet').textContent=h<5?'Still up, Kemo?':h<12?'Good morning, Kemo':h<18?'Good afternoon, Kemo':'Good evening, Kemo'}}
 tick();setInterval(tick,1000);
 const WX=c=>c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=57?'🌦️':c<=67?'🌧️':c<=77?'❄️':c<=82?'🌧️':'⛈️';
 async function weather(){const c=LS('kemo_wx',null),show=o=>$('#wx').textContent=`${WX(o.c)} ${o.T}°C Cairo`;if(c&&Date.now()-c.t<18e5){show(c);return}try{const j=await(await fetch('https://api.open-meteo.com/v1/forecast?latitude=30.04&longitude=31.24&current=temperature_2m,weather_code')).json(),o={t:Date.now(),T:Math.round(j.current.temperature_2m),c:j.current.weather_code};set('kemo_wx',JSON.stringify(o));show(o)}catch(e){$('#wx').textContent='Cairo'}}
@@ -1174,7 +1183,7 @@ const CFGTABS={
   crow('Content width','Desktop only',rng('mw',600,1500,50,x=>x+'px'))]}],
  layout:['📐 Layout',()=>[grp('Show / hide'),
   ...[['clock','Clock'],['greet','Greeting'],['wx','Weather'],['chips','Search engine chips'],['ql','Quick links'],['player','Music player'],['lyrics','Lyrics card'],['focus','Focus timer'],['hud','Status bar']].map(([k,l])=>crow(l,null,swt('hide.'+k,true))),
-  grp('Spacing'),crow('Density',null,sel([['compact','Compact'],['normal','Normal'],['roomy','Roomy']],CFG.dens,v=>cs('dens',v))),
+  grp('Spacing'),crow('24-hour clock',null,swt('h24')),crow('Density',null,sel([['compact','Compact'],['normal','Normal'],['roomy','Roomy']],CFG.dens,v=>cs('dens',v))),
   grp('Behavior'),crow('Sticky top bar',null,swt('sticky')),crow('Phone: one-screen tabs','Off = one long scrolling page',swt('tabs',false,()=>setTab(tab))),crow('Dock labels','Text under the phone dock icons',swt('dlabels'))]],
  fx:['✨ Effects',()=>[grp('Visuals'),crow('Video background',null,swt('vid')),crow('Particles',null,swt('part')),crow('Floating blobs',null,swt('blobs')),crow('Card tilt on hover',null,swt('tilt')),crow('Beat pulse on avatar',null,swt('beat')),crow('Intro loader','Applies on next visit',swt('loader')),crow('Touch pop effect','Pointer Studio burst on tap',swt('tapfx')),crow('Haptics','Tiny vibration on tap',swt('hap')),
   grp('Tools'),(()=>{const d=el('div','cbtns');[['🖱️ Pointer Studio','#psb'],['⚡ Performance Lab','#pfb'],['✨ Animations on/off','#mot'],['🔊 UI sounds','#snd'],['🎞️ Switch BG','#toggle-bg-btn']].forEach(([t,id])=>d.append(cbtn(t,viaTool(id))));d.append(cbtn('⬆️ Upload BG',()=>$('#bg-upload').click()),cbtn('📜 Lyrics on/off',()=>$('#toggle-lyrics-btn').click()));return d})()]],
