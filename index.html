@@ -81,9 +81,9 @@ label{display:block}
 @keyframes spin{to{transform:rotate(360deg)}}
 #greet{font-size:1.05rem}
 #clockw{display:flex;flex-direction:column;align-items:center;gap:10px}
-#clock{font-size:clamp(3.2rem,13vw,5.8rem);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.62) 52%,rgba(255,255,255,.2) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.32);filter:drop-shadow(0 6px 26px var(--glow))}
+#clock{font-size:clamp(4rem,17vw,7.4rem);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.62) 52%,rgba(255,255,255,.2) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.32);filter:drop-shadow(0 6px 26px var(--glow))}
 #ck-ap{font-size:.2em;font-weight:700;letter-spacing:.06em;margin-left:.35em;vertical-align:top;position:relative;top:.45em;opacity:.8;-webkit-text-fill-color:rgba(255,255,255,.75);-webkit-text-stroke:0}
-#ticks{display:flex;justify-content:space-between;align-items:flex-end;width:clamp(230px,72vw,380px);height:16px}
+html[data-ticks="0"] #ticks{display:none}#ticks{display:flex;justify-content:space-between;align-items:flex-end;width:clamp(230px,72vw,380px);height:16px}
 #ticks i{display:block;width:2px;height:8px;border-radius:2px;background:rgba(255,255,255,.2);transition:background .35s,box-shadow .35s,transform .35s}
 #ticks i:nth-child(5n+1){height:15px;width:2.5px;background:rgba(255,255,255,.34)}
 #ticks i.on{background:rgba(255,255,255,.92);box-shadow:0 0 8px var(--a),0 0 2px #fff;transform:scaleY(1.12)}
@@ -370,7 +370,7 @@ main,.top{max-width:var(--mw,1100px)}
  .hero{padding:12px 0 2px;gap:8px}
  .av{width:74px;height:74px}
  #greet{font-size:.88rem}
- #clock{font-size:3rem}
+ #clock{font-size:4.7rem}
  #dline{font-size:.78rem}
  .sbox{padding:4px 4px 4px 6px}
  .sbox .eng{width:36px;height:36px}
@@ -750,7 +750,7 @@ const CFG_DEF={ui:PH?.9:1,font:'def',blur:1,gl:1,rad:22,dim:.58,mw:1100,dens:'no
  hide:{clock:false,greet:false,wx:false,chips:false,ql:false,player:false,lyrics:false,focus:false,hud:false},
  sticky:true,tabs:true,dlabels:true,newtab:false,sugg:true,cust:'',hint:true,
  sync:true,words:true,lalign:'center',vis:true,resume:true,
- h24:false,pm:{focus:25,short:5,long:15,auto:false},
+ h24:false,ticks:false,pm:{focus:25,short:5,long:15,auto:false},
  ai:{sys:"You are an AI assistant in Kemo_otak's command center. Keep answers short.",mem:10,temp:.7,ctl:true,auto:false}};
 const isO=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const mg=(d,s)=>{const o={};for(const k in d)o[k]=isO(d[k])?mg(d[k],isO(s)?s[k]:undefined):d[k];if(isO(s))for(const k in s)if(!isO(d[k]))o[k]=s[k];return o};
@@ -1152,7 +1152,7 @@ let pmK='';
 function bgApply(){if(!CFG.vid){lb.pause();lb.style.display='none';sb.style.display='block'}else if(isLive){lb.style.display='block';sb.style.display='none';lb.play().catch(()=>{})}}
 function pmLabels(){const b=$$('#pm-modes button');b[0].textContent='Focus '+PM.focus;b[1].textContent='Break '+PM.short;b[2].textContent='Long '+PM.long;b[3].textContent='Custom '+PM.custom}
 function custEng(){const t=(CFG.cust||'').trim();if(t.includes('%s')&&okUrl(t.replace('%s','x')))ENG.c={n:'Custom',i:'★',u:'',t};else delete ENG.c;const se=get('kemo_eng');eng=ENG[se]?se:'g';engUI()}
-function applyCfg(){
+function applyCfg(){root.dataset.ticks=CFG.ticks?1:0;
  const st=root.style,d=DENS[CFG.dens]||DENS.normal;
  st.setProperty('--fs',CFG.ui);st.setProperty('--ff',FONTS[CFG.font]||FONTS.def);st.setProperty('--bm',CFG.blur);st.setProperty('--ga',CFG.gl);st.setProperty('--rad',CFG.rad+'px');st.setProperty('--dim2',CFG.dim);st.setProperty('--mw',CFG.mw+'px');st.setProperty('--gap',d[0]+'px');st.setProperty('--pad',d[1]+'px');st.setProperty('--la',CFG.lalign==='start'?'start':'center');
  for(const k in CFG.hide)root.classList.toggle('hide-'+k,!!CFG.hide[k]);
@@ -1183,7 +1183,7 @@ const CFGTABS={
   crow('Content width','Desktop only',rng('mw',600,1500,50,x=>x+'px'))]}],
  layout:['📐 Layout',()=>[grp('Show / hide'),
   ...[['clock','Clock'],['greet','Greeting'],['wx','Weather'],['chips','Search engine chips'],['ql','Quick links'],['player','Music player'],['lyrics','Lyrics card'],['focus','Focus timer'],['hud','Status bar']].map(([k,l])=>crow(l,null,swt('hide.'+k,true))),
-  grp('Spacing'),crow('24-hour clock',null,swt('h24')),crow('Density',null,sel([['compact','Compact'],['normal','Normal'],['roomy','Roomy']],CFG.dens,v=>cs('dens',v))),
+  grp('Spacing'),crow('24-hour clock',null,swt('h24')),crow('Seconds ticks under clock',null,swt('ticks')),crow('Density',null,sel([['compact','Compact'],['normal','Normal'],['roomy','Roomy']],CFG.dens,v=>cs('dens',v))),
   grp('Behavior'),crow('Sticky top bar',null,swt('sticky')),crow('Phone: one-screen tabs','Off = one long scrolling page',swt('tabs',false,()=>setTab(tab))),crow('Dock labels','Text under the phone dock icons',swt('dlabels'))]],
  fx:['✨ Effects',()=>[grp('Visuals'),crow('Video background',null,swt('vid')),crow('Particles',null,swt('part')),crow('Floating blobs',null,swt('blobs')),crow('Card tilt on hover',null,swt('tilt')),crow('Beat pulse on avatar',null,swt('beat')),crow('Intro loader','Applies on next visit',swt('loader')),crow('Touch pop effect','Pointer Studio burst on tap',swt('tapfx')),crow('Haptics','Tiny vibration on tap',swt('hap')),
   grp('Tools'),(()=>{const d=el('div','cbtns');[['🖱️ Pointer Studio','#psb'],['⚡ Performance Lab','#pfb'],['✨ Animations on/off','#mot'],['🔊 UI sounds','#snd'],['🎞️ Switch BG','#toggle-bg-btn']].forEach(([t,id])=>d.append(cbtn(t,viaTool(id))));d.append(cbtn('⬆️ Upload BG',()=>$('#bg-upload').click()),cbtn('📜 Lyrics on/off',()=>$('#toggle-lyrics-btn').click()));return d})()]],
