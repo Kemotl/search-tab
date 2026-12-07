@@ -471,7 +471,11 @@ html.boot .hero>.av{animation-delay:1.2s,0s}
 .brc{width:150px;height:150px;border-radius:50%;margin:10px auto;display:grid;place-items:center;font-weight:700;background:radial-gradient(circle,var(--a2),var(--a));box-shadow:0 0 40px var(--a);transition:transform var(--bt,4s) ease-in-out;transform:scale(.55)}
 .brc.in{transform:scale(1)}
 #cmd-list{display:flex;flex-direction:column;gap:4px;max-height:50dvh;overflow:auto}#cmd-list button{text-align:left;justify-content:flex-start}#cmd-list button.on{background:rgba(255,255,255,.18)}
-.aict{display:flex;flex-direction:column;gap:6px}.aict code{font-size:.74rem;opacity:.85}.aict .row{gap:6px}</style>
+.aict{display:flex;flex-direction:column;gap:6px}.aict code{font-size:.74rem;opacity:.85}.aict .row{gap:6px}#player button svg,.mini button svg{width:21px;height:21px;fill:currentColor;display:block;margin:auto;pointer-events:none;transition:transform .25s cubic-bezier(.3,1.6,.5,1),filter .25s}
+#x-play svg{width:27px;height:27px;filter:drop-shadow(0 0 7px rgba(255,255,255,.85))}.mini button svg{width:18px;height:18px}
+#player .chead .sm svg{width:17px;height:17px}#player .sm.on svg{filter:drop-shadow(0 0 6px var(--a2,#fff))}
+#player .ctrl button:active svg,.mini button:active svg{transform:scale(.82)}
+#x-fav,#x-prev,#x-next{color:#fff}@media(max-width:760px){#pm-modes{flex-wrap:nowrap!important;gap:4px}#pm-modes button{padding:6px 7px;font-size:.64rem;white-space:nowrap}#pm-ext{flex-wrap:nowrap!important;gap:4px}#pm-ext small{display:none}#pm-ext .sm{padding:6px 8px}#pm-xin{width:64px!important;padding:6px 4px!important;text-align:center}#pm-ctl{flex-wrap:nowrap!important;gap:5px}#pm-ctl button{padding:8px 9px;font-size:.7rem;white-space:nowrap}.pmr{width:150px;height:150px;margin:2px auto 8px}#pm-time{font-size:2.1rem}}</style>
 </head>
 <body>
 
@@ -523,15 +527,15 @@ html.boot .hero>.av{animation-delay:1.2s,0s}
 
   <div class="cols">
     <section class="card glass tilt rv" id="player">
-      <div class="chead"><h3>⚡ XEMOX™ Audio</h3><span class="row"><button class="sm" id="x-pl" title="Tracks" aria-label="Track list">☰</button><button class="sm" id="x-shuf" title="Shuffle">🔀</button><button class="sm" id="x-rep" title="Repeat">🔁</button><button class="sm" id="x-spd" title="Speed">1x</button></span></div>
+      <div class="chead"><h3>⚡ XEMOX™ Audio</h3><span class="row"><button class="sm" id="x-pl" title="Tracks" aria-label="Track list">☰</button><button class="sm" id="x-shuf" title="Shuffle"></button><button class="sm" id="x-rep" title="Repeat"></button><button class="sm" id="x-spd" title="Speed">1x</button></span></div>
       <canvas id="vis" width="400" height="56"></canvas>
       <div class="now"><div id="x-title">Welcome to XemoX</div><div id="x-artist">Select a track</div></div>
       <div class="seek"><span id="x-cur">0:00</span><input type="range" id="x-seek" min="0" max="1000" value="0" aria-label="Seek"><span id="x-dur">0:00</span></div>
       <div class="ctrl">
-        <button id="x-fav" aria-label="Favorite">♡</button>
-        <button id="x-prev" aria-label="Previous">⏮</button>
-        <button id="x-play" class="main" aria-label="Play">▶</button>
-        <button id="x-next" aria-label="Next">⏭</button>
+        <button id="x-fav" aria-label="Favorite"></button>
+        <button id="x-prev" aria-label="Previous"></button>
+        <button id="x-play" class="main" aria-label="Play"></button>
+        <button id="x-next" aria-label="Next"></button>
         <span class="vol">🔊<input type="range" id="x-vol" min="0" max="1" step="0.01" value="1" aria-label="Volume"></span>
       </div>
       <div class="plw"><input type="text" id="x-find" placeholder="Search tracks…" aria-label="Search tracks">
@@ -551,13 +555,13 @@ html.boot .hero>.av{animation-delay:1.2s,0s}
       <div class="pmr" id="pm-ring"><div id="pm-time">25:00</div></div>
       <div class="row" style="justify-content:center" id="pm-modes"><button class="sm on" data-m="focus">Focus 25</button><button class="sm" data-m="short">Break 5</button><button class="sm" data-m="long">Long 15</button><button class="sm" data-m="custom" id="pm-cu">Custom</button></div>
       <div class="row" style="justify-content:center;margin-top:10px" id="pm-ext"><small class="mute">Add time:</small><button class="sm" data-x="1">+1</button><button class="sm" data-x="5">+5</button><button class="sm" data-x="10">+10</button><button class="sm" data-x="15">+15</button><input type="number" id="pm-xin" min="1" max="180" placeholder="min" inputmode="numeric" style="width:64px;padding:6px 8px"><button class="sm" id="pm-xgo">+ Add</button></div>
-      <div class="row" style="justify-content:center;margin-top:10px"><button class="main" id="pm-go">Start</button><button id="pm-rs">Reset</button><button id="pm-sk">Skip ⏭</button><button id="pm-tools">🧰 Tools</button></div>
+      <div class="row" id="pm-ctl" style="justify-content:center;margin-top:10px"><button class="main" id="pm-go">Start</button><button id="pm-rs">Reset</button><button id="pm-sk">Skip ⏭</button><button id="pm-tools">🧰 Tools</button></div>
       <p class="mute" style="font-size:.75rem;text-align:center;margin-top:10px">Keys: Space play/pause · ←/→ seek · N/P next/prev · M mute · L lyrics · / search</p>
     </section>
   </div>
 </main>
 
-<div class="mini glass" id="mini"><span id="mini-t"></span><button class="sm" id="mini-p" aria-label="Play or pause">⏸</button></div>
+<div class="mini glass" id="mini"><span id="mini-t"></span><button class="sm" id="mini-p" aria-label="Play or pause"></button></div>
 <nav class="dock glass" id="dock" aria-label="Sections"><i id="dk-pill"></i><i id="dk-lens"></i><button data-tab="home"><span>🏠</span><small>Home</small></button><button data-tab="music"><span>🎵</span><small>Music</small></button><button data-tab="focus"><span>🎯</span><small>Focus</small></button><button id="dock-ai"><span>🤖</span><small>AI</small></button><button id="dock-cfg"><span>⚙️</span><small>Settings</small></button></nav>
 <div class="foot">
   <a href="https://kemo-otakk.vercel.app" class="secret">[ SYS.PORTFOLIO ]</a>
@@ -588,6 +592,7 @@ html.boot .hero>.av{animation-delay:1.2s,0s}
   <div id="ai-cfg" hidden>
     <input type="password" id="ai-key" placeholder="API key (stays in this browser only)" autocomplete="off" spellcheck="false">
     <div class="aiw"><input type="text" id="ai-model-name" list="ai-models" placeholder="model" autocomplete="off" spellcheck="false"><datalist id="ai-models"></datalist><button class="sm" id="ai-load" title="Load the model list from your account" aria-label="Load models">↻</button><a class="btn sm" id="ai-getkey" target="_blank" rel="noopener">🔑 Get key</a></div>
+    <small id="ai-keystat" class="mute" style="display:block;min-height:1.3em;line-height:1.4"></small>
     <details id="ai-adv"><summary>Advanced</summary><input type="text" id="ai-base" placeholder="Base URL (empty = default)" autocomplete="off" spellcheck="false"><small class="mute">Only change this if you use your own proxy (for CORS) or another region.</small></details>
   </div>
   <div id="ai-chat-history"><div class="sys">System ready. Ask anything…</div></div>
@@ -866,16 +871,21 @@ linksUI();
 /* ============ 5. AUDIO ENGINE ============ */
 const TR=window.TRACKS||[];
 const custom=LS('kemo_custom_lyrics',{});TR.forEach(t=>{if(custom[t.id])t.lyrics=custom[t.id]});
+const IC={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1.6"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.6"/></svg>',
+prev:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="5" width="2.6" height="14" rx="1.2"/><path d="M19.5 6.2v11.6a1 1 0 0 1-1.55.84L9.3 12.84a1 1 0 0 1 0-1.68l8.65-5.8a1 1 0 0 1 1.55.84z"/></svg>',next:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="16.9" y="5" width="2.6" height="14" rx="1.2"/><path d="M4.5 6.2v11.6a1 1 0 0 0 1.55.84l8.65-5.8a1 1 0 0 0 0-1.68L6.05 5.36a1 1 0 0 0-1.55.84z"/></svg>',
+heart:'<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2"><path d="M12 20.3S3.5 15 3.5 8.9A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 8.5 1.7C20.5 15 12 20.3 12 20.3z"/></svg>',heartF:'<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:#ff5c8a;filter:drop-shadow(0 0 6px #ff5c8a)"><path d="M12 20.3S3.5 15 3.5 8.9A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 8.5 1.7C20.5 15 12 20.3 12 20.3z"/></svg>',
+shuf:'<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M3 7h3.5c2 0 3.2 1 4.3 2.7l2.4 3.6c1.1 1.7 2.3 2.7 4.3 2.7H21M3 17h3.5c2 0 3.2-1 4.3-2.7M13.2 8.7C14.3 7.6 15.5 7 17 7h4M18.5 4.5 21 7l-2.5 2.5M18.5 14.5 21 17l-2.5 2.5"/></svg>',
+rep:'<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/></svg>',rep1:'<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4M11 10.5l1.5-1v5"/></svg>'};
 const A=$('#x-audio'),playBtn=$('#x-play'),lyr=$('#lyrics-text');
 let SY=null,lines=[],lineEls=[],actI=-1,wordEls=[],wordStart=[],lastN=-1,lyrOn=true,lraf=0,lastWheel=0;
 let cur=0,shuffle=get('kemo_shuf')==='1',rep=get('kemo_rep')||'all',favs=new Set(LS('kemo_favs',[])),flt='all',q='',hist=[];
 const SPEEDS=[1,1.25,1.5,.75];let spd=+get('kemo_spd')||1;
 const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
 A.volume=+(get('kemo_vol')??1);$('#x-vol').value=A.volume;A.playbackRate=spd;$('#x-spd').textContent=spd+'x';
-const shufUI=()=>{$('#x-shuf').classList.toggle('on',shuffle)};const repUI=()=>{$('#x-rep').textContent=rep==='one'?'🔂':'🔁';$('#x-rep').classList.toggle('on',rep!=='off')};shufUI();repUI();
+const shufUI=()=>{$('#x-shuf').classList.toggle('on',shuffle)};const repUI=()=>{$('#x-rep').innerHTML=rep==='one'?IC.rep1:IC.rep;$('#x-rep').classList.toggle('on',rep!=='off')};shufUI();repUI();
 function renderList(){const L=$('#x-list');L.innerHTML='';TR.forEach((t,i)=>{if(flt==='fav'&&!favs.has(t.id))return;if(q&&!(t.title+' '+t.artist).toLowerCase().includes(q))return;const d=document.createElement('div');d.className='pi'+(i===cur?' active':'');d.dataset.i=i;const n=document.createElement('span');n.className='t';n.textContent=`${i+1}. ${t.title}`;const a=document.createElement('small');a.textContent=t.artist;const h=document.createElement('button');h.className='h';h.textContent=favs.has(t.id)?'♥':'♡';h.setAttribute('aria-label','Favorite');h.onclick=e=>{e.stopPropagation();toggleFav(t.id)};d.append(n,a,h);d.onclick=()=>loadTrack(i,true);L.append(d)});if(!L.children.length){const p=document.createElement('div');p.className='sys';p.style.padding='14px';p.textContent=flt==='fav'?'No favorites yet. Tap ♡ on a track.':'No tracks found.';L.append(p)}}
 function toggleFav(id){favs.has(id)?favs.delete(id):favs.add(id);set('kemo_favs',JSON.stringify([...favs]));renderList();favUI()}
-const favUI=()=>$('#x-fav').textContent=TR[cur]&&favs.has(TR[cur].id)?'♥':'♡';
+const favUI=()=>$('#x-fav').innerHTML=TR[cur]&&favs.has(TR[cur].id)?IC.heartF:IC.heart;
 $('#x-fav').onclick=()=>TR[cur]&&toggleFav(TR[cur].id);
 $('#x-find').oninput=e=>{q=e.target.value.trim().toLowerCase();renderList()};
 $('#x-filter').onclick=e=>{const b=e.target.closest('button');if(!b)return;flt=b.dataset.pl;$$('#x-filter button').forEach(x=>x.classList.toggle('on',x===b));renderList()};
@@ -896,13 +906,13 @@ function loadTrack(i,playNow){if(!TR.length)return;cur=(i+TR.length)%TR.length;c
  A.src=`${t.id}.mp3`;A.playbackRate=spd;set('kemo_last',JSON.stringify({i:cur,t:0}));
  if(playNow)doPlay();
  if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,album:'XEMOX Audio Engine',artwork:[{src:'sasd.jpg',sizes:'512x512',type:'image/jpeg'}]})}
-function doPlay(){initAnalyser();ac1?.state==='suspended'&&ac1.resume();A.play().then(()=>playBtn.textContent='⏸').catch(()=>toast('Tap play to start the audio'))}
-function toggle(){if(A.paused)doPlay();else{A.pause();playBtn.textContent='▶'}}
-function next(auto){if(rep==='one'&&auto){A.currentTime=0;doPlay();return}let n;if(shuffle&&TR.length>1){do n=rnd(TR.length)|0;while(n===cur)}else n=cur+1;if(auto&&rep==='off'&&!shuffle&&n>=TR.length){playBtn.textContent='▶';return}hist.push(cur);loadTrack(n,true)}
+function doPlay(){initAnalyser();ac1?.state==='suspended'&&ac1.resume();A.play().then(()=>playBtn.innerHTML=IC.pause).catch(()=>toast('Tap play to start the audio'))}
+function toggle(){if(A.paused)doPlay();else{A.pause();playBtn.innerHTML=IC.play}}
+function next(auto){if(rep==='one'&&auto){A.currentTime=0;doPlay();return}let n;if(shuffle&&TR.length>1){do n=rnd(TR.length)|0;while(n===cur)}else n=cur+1;if(auto&&rep==='off'&&!shuffle&&n>=TR.length){playBtn.innerHTML=IC.play;return}hist.push(cur);loadTrack(n,true)}
 function prev(){if(A.currentTime>3){A.currentTime=0;return}if(shuffle&&hist.length)loadTrack(hist.pop(),true);else loadTrack(cur-1,true)}
 playBtn.onclick=toggle;$('#x-next').onclick=()=>next(false);$('#x-prev').onclick=prev;A.onended=()=>next(true);
 A.onerror=()=>{if(A.src)toast(`Can't load ${TR[cur]?.id}.mp3 — is it uploaded to GitHub?`)};
-A.addEventListener('pause',()=>{playBtn.textContent='▶';$('#player').classList.remove('playing');lyricFrame()});A.addEventListener('play',()=>{playBtn.textContent='⏸';$('#player').classList.add('playing');lstart()});
+A.addEventListener('pause',()=>{playBtn.innerHTML=IC.play;$('#player').classList.remove('playing');lyricFrame()});A.addEventListener('play',()=>{playBtn.innerHTML=IC.pause;$('#player').classList.add('playing');lstart()});
 $('#x-shuf').onclick=()=>{shuffle=!shuffle;set('kemo_shuf',shuffle?'1':'0');shufUI();toast(shuffle?'Shuffle on':'Shuffle off')};
 $('#x-rep').onclick=()=>{rep=rep==='all'?'one':rep==='one'?'off':'all';set('kemo_rep',rep);repUI();toast('Repeat: '+rep)};
 $('#x-spd').onclick=()=>{spd=SPEEDS[(SPEEDS.indexOf(spd)+1)%SPEEDS.length];A.playbackRate=spd;set('kemo_spd',spd);$('#x-spd').textContent=spd+'x'};
@@ -1001,7 +1011,7 @@ const AIP={
  free:{n:'✨ Free'},
  gemini:{n:'Gemini',base:'https://generativelanguage.googleapis.com/v1beta',model:'gemini-flash-latest',models:['gemini-flash-latest','gemini-pro-latest','gemini-flash-lite-latest'],key:'https://aistudio.google.com/apikey'},
  deepseek:{n:'DeepSeek',base:'https://api.deepseek.com',model:'deepseek-flash',models:['deepseek-flash','deepseek-v4-pro'],key:'https://platform.deepseek.com/api_keys'},
- kimi:{n:'Kimi',base:'https://api.moonshot.ai/v1',model:'kimi-k3.1-pro',models:['kimi-k3.1-pro'],key:'https://platform.moonshot.ai/console/api-keys'}
+ kimi:{n:'Kimi',base:'https://api.moonshot.ai/v1',model:'kimi-k3',models:['kimi-k3','kimi-k2.6','kimi-k2.5'],key:'https://platform.moonshot.ai/console/api-keys'}
 };
 let aiP=get('kemo_ai_p')||'free';if(!AIP[aiP])aiP='free';
 const aiKey=p=>get('kemo_key_'+p)||'',aiModel=p=>get('kemo_model_'+p)||AIP[p].model,aiBase=p=>(get('kemo_base_'+p)||AIP[p].base).replace(/\/+$/,'');
@@ -1010,7 +1020,7 @@ function fillModels(){const dl=$('#ai-models');dl.textContent='';(AIP[aiP].model
 function aiUI(){const P=AIP[aiP],free=aiP==='free';$$('#ai-prov button').forEach(b=>b.classList.toggle('main',b.dataset.p===aiP));$('#ai-cfg').hidden=free;if(!free){$('#ai-key').value=aiKey(aiP);$('#ai-model-name').value=aiModel(aiP);$('#ai-base').value=get('kemo_base_'+aiP)||'';$('#ai-base').placeholder=P.base;$('#ai-getkey').href=P.key;fillModels()}}
 $('#ai-prov').innerHTML=Object.keys(AIP).map(k=>`<button data-p="${k}">${AIP[k].n}</button>`).join('');
 $('#ai-prov').onclick=e=>{const b=e.target.closest('button');if(!b)return;aiP=b.dataset.p;set('kemo_ai_p',aiP);aiUI()};
-$('#ai-key').onchange=()=>set('kemo_key_'+aiP,$('#ai-key').value.trim());
+$('#ai-key').onchange=()=>{set('kemo_key_'+aiP,$('#ai-key').value.trim());aiCheckKey()};
 $('#ai-model-name').onchange=()=>set('kemo_model_'+aiP,$('#ai-model-name').value.trim());
 $('#ai-base').onchange=()=>set('kemo_base_'+aiP,$('#ai-base').value.trim());
 $('#toggle-ai-btn').onclick=()=>{aiUI();openM('ai-box')};
@@ -1018,14 +1028,23 @@ $('#ai-clear').onclick=()=>{hist2.length=0;ah.textContent='';const d=document.cr
 function bub(cls,t){const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;d.dir='auto';if(cls==='b')d.onclick=()=>{navigator.clipboard?.writeText(d.textContent).then(()=>toast('📋 Copied'),()=>{})};ah.append(d);ah.scrollTop=ah.scrollHeight;return d}
 async function jf(u,o){const r=await fetch(u,o);let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error((j&&(j.error?.message||j.message||(typeof j.error==='string'&&j.error)))||('HTTP '+r.status));return j}
 const aiErr=e=>e&&e.name==='TypeError'?'Request blocked or offline. Check your internet and key. If it keeps failing, this provider may block direct browser calls: set a proxy URL under Advanced.':(e&&e.message)||String(e);
-$('#ai-load').onclick=async()=>{const p=aiP,k=aiKey(p);if(!k){toast('Paste your API key first');return}try{let ids;if(p==='gemini'){const j=await jf(aiBase(p)+'/models?pageSize=100',{headers:{'x-goog-api-key':k}});ids=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace(/^models\//,''))}else{const j=await jf(aiBase(p)+'/models',{headers:{Authorization:'Bearer '+k}});ids=(j.data||[]).map(m=>m.id)}if(!ids.length)throw new Error('No models returned');AIP[p].models=ids;fillModels();toast(`✅ ${ids.length} models loaded, tap the model box to pick`)}catch(e){toast('⚠️ '+aiErr(e))}};
+async function listModels(p,k,b){let ids;if(p==='gemini'){const j=await jf(b+'/models?pageSize=100',{headers:{'x-goog-api-key':k}});ids=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace(/^models\//,''))}else{const j=await jf(b+'/models',{headers:{Authorization:'Bearer '+k}});ids=(j.data||[]).map(m=>m.id)}if(!ids.length)throw new Error('No models returned');return ids}
+const keyMsg=(p,e)=>{const m=(e&&e.message)||'';if(/invalid.?auth|unauthor|401|api key not valid|incorrect api key|invalid api key|permission|403/i.test(m))return 'Key rejected by '+AIP[p].n+'. Copy it again in full, and make sure it was created on the matching platform'+(p==='kimi'?' (platform.kimi.ai = international, platform.kimi.com = China).':'.');if(/balance|quota|insufficient/i.test(m))return 'Key is valid but the account has no balance or quota.';return aiErr(e)};
+async function aiCheckKey(){const p=aiP,k=aiKey(p),st=$('#ai-keystat');if(!st)return;if(p==='free'||!k){st.textContent='';st.style.color='';return}st.style.color='';st.textContent='⏳ Checking key…';
+ const b0=aiBase(p),bases=[b0];if(p==='kimi'&&!get('kemo_base_kimi'))bases.push(b0.includes('.ai')?'https://api.moonshot.cn/v1':'https://api.moonshot.ai/v1');let err;
+ for(const b of bases){try{const ids=await listModels(p,k,b);if(p!==aiP)return;if(b!==b0){set('kemo_base_'+p,b);$('#ai-base').value=b}AIP[p].models=ids;fillModels();if(ids.length&&!ids.includes(aiModel(p))){set('kemo_model_'+p,ids[0]);$('#ai-model-name').value=ids[0]}st.style.color='#5dffb0';st.textContent='✅ Key works · '+ids.length+' models'+(b!==b0?' · switched to '+(b.includes('.cn')?'China':'international')+' server':'');return}catch(e){err=err||e}}
+ if(p!==aiP)return;st.style.color='#ff6b8f';st.textContent='❌ '+keyMsg(p,err)}
+$('#ai-load').onclick=()=>{if(!aiKey(aiP)){toast('Paste your API key first');return}aiCheckKey()};
 async function callAI(p,msgs){const k=aiKey(p);if(!k)throw new Error('Paste your '+AIP[p].n+' API key first.');const m=aiModel(p),b=aiBase(p),sys=siteSys(),T=CFG.ai.temp;
  if(p==='gemini'){const j=await jf(`${b}/models/${encodeURIComponent(m)}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':k},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:msgs.map(x=>({role:x.role==='assistant'?'model':'user',parts:[{text:x.content}]})),generationConfig:{temperature:T,maxOutputTokens:2048}})});const c=j.candidates&&j.candidates[0],t=((c&&c.content&&c.content.parts)||[]).map(x=>x.text||'').join('');if(t)return t;throw new Error(j.promptFeedback&&j.promptFeedback.blockReason?'Blocked: '+j.promptFeedback.blockReason:'Empty reply'+(c&&c.finishReason?' ('+c.finishReason+')':''))}
  const body={model:m,messages:[{role:'system',content:sys},...msgs],temperature:T,max_tokens:2048},go2=()=>jf(b+'/chat/completions',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+k},body:JSON.stringify(body)});let j;try{j=await go2()}catch(e){if(/temperature/i.test(e.message||'')){delete body.temperature;j=await go2()}else throw e}return(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'(empty reply)'}
-async function freeAI(msgs){const ctx=msgs.slice(-5).map(m=>(m.role==='user'?'User: ':'AI: ')+m.content).join('\n');const r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(siteSys()+'\n'+ctx));if(!r.ok)throw new Error('Service busy ('+r.status+')');return r.text()}
+async function freeAI(msgs){const body=[{role:'system',content:siteSys()},...msgs.slice(-6)],H={'content-type':'application/json'};
+ const tries=[()=>fetch('https://text.pollinations.ai/openai',{method:'POST',headers:H,body:JSON.stringify({model:'openai',messages:body})}),()=>fetch('https://text.pollinations.ai/',{method:'POST',headers:H,body:JSON.stringify({messages:body})}),()=>fetch('https://text.pollinations.ai/'+encodeURIComponent((CFG.ai.sys+'\n'+msgs[msgs.length-1].content).slice(0,1500)))];
+ let last=0;for(const f of tries){try{const r=await f();if(r.ok){const t=await r.text();let o=t;try{const j=JSON.parse(t);if(j&&j.choices)o=(j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||''}catch(e){}if(o&&o.trim())return o.trim()}last=r.status}catch(e){last='net'}}
+ throw new Error(last===402||last===429?'The free service allows about one message per 30 seconds. Wait a bit, or add a free Gemini key for reliable chat.':last==='net'?'Could not reach the free service. Check your internet, or use Gemini.':'The free service is down right now (HTTP '+last+'). It has no uptime guarantee. A free Gemini key is the reliable option.')}
 async function sendAI(){const t=$('#ai-user-input').value.trim();if(!t||aiBusy)return;aiBusy=true;$('#ai-send-btn').disabled=true;$('#ai-user-input').value='';bub('u',t);const w=bub('b','⚡ Thinking…');hist2.push({role:'user',content:t});
  try{let msgs=hist2.slice(-Math.max(1,CFG.ai.mem|0));while(msgs.length>1&&msgs[0].role!=='user')msgs=msgs.slice(1);const reply=aiP==='free'?await freeAI(msgs):await callAI(aiP,msgs);w.textContent=reply;aiActions(w,reply);hist2.push({role:'assistant',content:reply});if(hist2.length>60)hist2.splice(0,hist2.length-60)}
- catch(e){w.textContent='⚠️ '+aiErr(e);w.style.color='#ff6b8f';hist2.pop()}
+ catch(e){w.textContent='⚠️ '+(aiP==='free'?aiErr(e):keyMsg(aiP,e));w.style.color='#ff6b8f';hist2.pop()}
  aiBusy=false;$('#ai-send-btn').disabled=false;ah.scrollTop=ah.scrollHeight}
 $('#ai-send-btn').onclick=sendAI;$('#ai-user-input').addEventListener('keydown',e=>{if(e.key==='Enter')sendAI()});
 
@@ -1143,7 +1162,7 @@ addEventListener('keydown',e=>{if(tap.on&&(e.key==='t'||e.key==='T'||e.key==='En
 
 /* ============ 17. PHONE TABS ============ */
 let tab='home';const mini=$('#mini');
-function miniUI(){const show=tab!=='music'&&(A.currentTime>.1||!A.paused);mini.classList.toggle('show',show);$('#mini-t').textContent=TR[cur]?'🎵 '+TR[cur].title:'';$('#mini-p').textContent=A.paused?'▶':'⏸'}
+function miniUI(){const show=tab!=='music'&&(tab!=='focus'||document.body.classList.contains('scrollmode'))&&(A.currentTime>.1||!A.paused);mini.classList.toggle('show',show);$('#mini-t').textContent=TR[cur]?'🎵 '+TR[cur].title:'';$('#mini-p').innerHTML=A.paused?IC.play:IC.pause}
 function setTab(t){tab=t;document.body.dataset.tab=t;$$('#dock button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));if(document.body.classList.contains('scrollmode')){const el=document.querySelector({home:'#top',music:'#player',focus:'#focus'}[t]);el&&el.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}else scrollTo(0,0);miniUI()}
 $('#dock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tab)setTab(b.dataset.tab);else if(b.id==='dock-ai')$('#toggle-ai-btn').click();else if(b.id==='dock-cfg')openCfg()});
 mini.addEventListener('click',e=>{if(e.target.closest('#mini-p')){toggle();return}setTab('music')});
@@ -1379,6 +1398,9 @@ function voiceBind(){const sel=$('#nt-vl');sel.value=get('kemo_voice_lang')||'ar
  const end=e=>{if(!down)return;down=false;dk.classList.remove('press');bt().forEach(b=>b.style.setProperty('--m',0));if(e.type==='pointerup'){const b=nearest(e.clientX);b&&b.click()}};
  dk.addEventListener('pointerup',end);dk.addEventListener('pointercancel',end);
 })();
+
+/* icons init */
+(()=>{$('#x-prev').innerHTML=IC.prev;$('#x-next').innerHTML=IC.next;$('#x-shuf').innerHTML=IC.shuf;playBtn.innerHTML=A.paused?IC.play:IC.pause;$('#mini-p').innerHTML=A.paused?IC.play:IC.pause;repUI();favUI()})();
 </script>
 </body>
 </html>
