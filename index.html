@@ -260,7 +260,15 @@ html.stealth.hidecur,html.stealth.hidecur *{cursor:auto!important}
 .dock{display:none}
 .dock button{flex:1;flex-direction:column;gap:0;border:0;background:none;box-shadow:none;padding:4px 2px;min-height:48px;border-radius:18px;text-transform:none;font-size:1.25rem;line-height:1.1}
 .dock small{font-size:.6rem;font-weight:700;opacity:.85}
-.dock button.on{background:linear-gradient(135deg,var(--a),var(--a2));color:#fff}
+.dock button.on{color:#fff}
+.dock button{position:relative;z-index:1;transform:translateY(calc(var(--m,0)*-9px)) scale(calc(1 + var(--m,0)*.4));transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.dock.press button{transition:transform .09s linear}
+.dock{transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.dock.press{transform:scale(1.03,1.1)}
+#dk-pill{position:absolute;z-index:0;top:4px;bottom:4px;left:0;width:0;border-radius:20px;pointer-events:none;background:linear-gradient(135deg,var(--a),var(--a2));box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -8px 14px rgba(0,0,0,.14),0 6px 18px var(--glow)}
+#dk-lens{position:absolute;z-index:2;top:50%;left:0;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;pointer-events:none;opacity:0;scale:.4;transition:opacity .2s,scale .35s cubic-bezier(.3,1.7,.5,1);background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.6),rgba(255,255,255,.1) 55%,rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 2px 3px rgba(255,255,255,.6),inset 0 -6px 12px rgba(120,160,255,.25),0 8px 24px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(2px) saturate(1.7) brightness(1.2);backdrop-filter:blur(2px) saturate(1.7) brightness(1.2)}
+.dock.press #dk-lens{opacity:1;scale:1}
+html[data-perf=fast] #dk-lens{-webkit-backdrop-filter:none;backdrop-filter:none}
 .card,#top{scroll-margin-top:84px}
 html{scroll-behavior:smooth}
 /* perf levels */
@@ -550,7 +558,7 @@ html.boot .hero>.av{animation-delay:1.2s,0s}
 </main>
 
 <div class="mini glass" id="mini"><span id="mini-t"></span><button class="sm" id="mini-p" aria-label="Play or pause">⏸</button></div>
-<nav class="dock glass" id="dock" aria-label="Sections"><button data-tab="home"><span>🏠</span><small>Home</small></button><button data-tab="music"><span>🎵</span><small>Music</small></button><button data-tab="focus"><span>🎯</span><small>Focus</small></button><button id="dock-ai"><span>🤖</span><small>AI</small></button><button id="dock-cfg"><span>⚙️</span><small>Settings</small></button></nav>
+<nav class="dock glass" id="dock" aria-label="Sections"><i id="dk-pill"></i><i id="dk-lens"></i><button data-tab="home"><span>🏠</span><small>Home</small></button><button data-tab="music"><span>🎵</span><small>Music</small></button><button data-tab="focus"><span>🎯</span><small>Focus</small></button><button id="dock-ai"><span>🤖</span><small>AI</small></button><button id="dock-cfg"><span>⚙️</span><small>Settings</small></button></nav>
 <div class="foot">
   <a href="https://kemo-otakk.vercel.app" class="secret">[ SYS.PORTFOLIO ]</a>
   <div class="hud glass"><span id="hud-bat">🔋 --%</span><span id="hud-ping">📡 --ms</span><span id="hud-fps">🎞 -- FPS</span><span id="hud-net">🌐 ONLINE</span></div>
@@ -1355,6 +1363,22 @@ async function voiceToggle(){if(vRec){vRec.stop();return}const lang=($('#nt-vl')
  vSt('⚠️ Voice needs a Gemini key (Settings → AI → Gemini) in this browser.')}
 function voiceBind(){const sel=$('#nt-vl');sel.value=get('kemo_voice_lang')||'ar-EG';sel.onchange=()=>set('kemo_voice_lang',sel.value);$('#nt-mic').onclick=voiceToggle;
  $('#nt-rd').onclick=()=>{try{if(speechSynthesis.speaking){speechSynthesis.cancel();return}const t=$('#nt'),tx=(t.selectionEnd>t.selectionStart?t.value.slice(t.selectionStart,t.selectionEnd):t.value).trim();if(!tx){toast('Nothing to read');return}const u=new SpeechSynthesisUtterance(tx);u.lang=sel.value;speechSynthesis.speak(u)}catch(e){toast('Read aloud not supported here')}}}
+
+/* ============ 23. LIQUID DOCK ============ */
+(()=>{const dk=$('#dock'),pill=$('#dk-pill'),lens=$('#dk-lens'),bt=()=>[...dk.querySelectorAll('button')];let cur=null;
+ const box=b=>({l:b.offsetLeft,w:b.offsetWidth});
+ function place(anim){if(!dk.offsetWidth)return;const b=dk.querySelector('button.on');if(!b)return;const n=box(b);if(anim&&cur&&!RM&&(cur.l!==n.l)){const a=cur,lo=Math.min(a.l,n.l),span=Math.abs(n.l-a.l)+Math.max(a.w,n.w);pill.getAnimations().forEach(x=>x.cancel());pill.animate([{left:a.l+'px',width:a.w+'px'},{left:lo+'px',width:span+'px',offset:.42},{left:n.l+'px',width:n.w+'px'}],{duration:560,easing:'cubic-bezier(.3,1.25,.5,1)'})}
+  pill.style.left=n.l+'px';pill.style.width=n.w+'px';cur=n}
+ new MutationObserver(()=>place(true)).observe(dk,{subtree:true,attributes:true,attributeFilter:['class']});
+ addEventListener('resize',()=>place(false));addEventListener('load',()=>place(false));setTimeout(()=>place(false),400);setTimeout(()=>place(false),1500);
+ let down=false,px=0;
+ const mag=x=>{const r=dk.getBoundingClientRect();bt().forEach(b=>{const c=r.left+b.offsetLeft+b.offsetWidth/2,d=(x-c)/(r.width/4.2);b.style.setProperty('--m',Math.exp(-d*d*1.1).toFixed(3))});lens.style.left=Math.max(20,Math.min(r.width-20,x-r.left))+'px'};
+ const nearest=x=>{const r=dk.getBoundingClientRect();let best=null,bd=1e9;bt().forEach(b=>{const d=Math.abs(r.left+b.offsetLeft+b.offsetWidth/2-x);if(d<bd){bd=d;best=b}});return best};
+ dk.addEventListener('pointerdown',e=>{if(e.button>0)return;down=true;px=e.clientX;try{dk.setPointerCapture(e.pointerId)}catch(_){}dk.classList.add('press');mag(e.clientX);try{navigator.vibrate&&CFG.hap&&navigator.vibrate(8)}catch(_){}});
+ dk.addEventListener('pointermove',e=>{if(down)mag(e.clientX)});
+ const end=e=>{if(!down)return;down=false;dk.classList.remove('press');bt().forEach(b=>b.style.setProperty('--m',0));if(e.type==='pointerup'){const b=nearest(e.clientX);b&&b.click()}};
+ dk.addEventListener('pointerup',end);dk.addEventListener('pointercancel',end);
+})();
 </script>
 </body>
 </html>
