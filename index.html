@@ -251,7 +251,8 @@ html.stealth.hidecur,html.stealth.hidecur *{cursor:auto!important}
 .ln{padding:5px 8px;border-radius:12px;transform-origin:center}
 .sync{width:100%;align-self:stretch;overflow:hidden!important;touch-action:none;-webkit-user-select:none;user-select:none}
 .sync .ln{font-size:1.65em;line-height:1.5;padding:12px 18px;font-weight:700;opacity:calc(.44 - var(--d,3)*.03);filter:blur(calc(var(--d,3)*.35px));cursor:pointer;position:absolute;left:0;right:0;top:0;box-sizing:border-box;transform:translate3d(0,calc(var(--ly,0px) + var(--ty,0px)),0);will-change:transform;transition:transform .4s cubic-bezier(.4,.2,0,1) calc(var(--dl,0)*55ms),opacity .35s ease,filter .35s ease,color .35s ease}
-.sync .ln.far{visibility:hidden;filter:none;will-change:auto}
+.sync .ln.far{filter:none;will-change:auto}
+.sync.drag .ln{filter:none!important}
 .sync .ln.past{opacity:calc(.3 - var(--d,3)*.07)}
 .sync.drag .ln{transition:none!important}
 .sync.user .ln{opacity:.85;filter:none}
@@ -516,6 +517,11 @@ body.lyrfull #lyrics-title small{display:block;font-size:.9rem;font-weight:400;o
 body.lyrfull #lyrics-text .ln{text-align:start;text-shadow:none}
 body.lyrfull #lyrics-text.sync .ln{font-size:1.85em;line-height:1.4;padding:14px 10px}
 body.lyrfull #lyrics-text .wd.on{text-shadow:none}
+#admin-modal .tabs{flex-wrap:wrap}#admin-modal .tabs button{min-width:30%}
+#id-list{display:flex;flex-direction:column;gap:6px;max-height:38dvh;overflow-y:auto}
+.idea{display:flex;gap:8px;align-items:flex-start;background:rgba(255,255,255,.08);border-radius:12px;padding:8px 10px;flex:none}
+.idea span{flex:1;white-space:pre-wrap;word-break:break-word;text-align:start}.idea.done span{opacity:.45;text-decoration:line-through}
+.idea small{display:block;opacity:.5;font-size:.65rem}
 </style>
 </head>
 <body>
@@ -653,7 +659,7 @@ body.lyrfull #lyrics-text .wd.on{text-shadow:none}
 <div class="modal" id="admin-modal" hidden><div class="mbox glass">
   <div class="mh"><span>👑 KEMO ADMIN HUB</span><button class="x" data-close="admin-modal">✕</button></div>
   <div class="tabs">
-    <button class="on" data-tab="tab-trans">🌐 TRANSLATE</button><button data-tab="tab-themes">🎨 THEMES</button><button data-tab="tab-vault">🔐 VAULT</button><button data-tab="tab-studio">🎵 STUDIO</button>
+    <button class="on" data-tab="tab-trans">🌐 TRANSLATE</button><button data-tab="tab-themes">🎨 THEMES</button><button data-tab="tab-vault">🔐 VAULT</button><button data-tab="tab-studio">🎵 STUDIO</button><button data-tab="tab-ideas">💡 IDEAS</button>
   </div>
   <div id="tab-trans" class="sec active">
     <div class="row" style="flex-wrap:nowrap"><select id="trans-dir" style="flex:1"><option value="en|ar">EN ➔ AR</option><option value="ar|en">AR ➔ EN</option></select><button id="trans-btn" class="main">GO</button><button id="franco-btn" style="background:#ff9800;color:#000">FRANCO</button></div>
@@ -678,6 +684,13 @@ body.lyrfull #lyrics-text .wd.on{text-shadow:none}
     <button id="streak-btn" style="background:#ff9800;color:#000">🔥 STREAK GOD-MODE</button>
     <button id="activate-stealth-btn" class="red">🥷 STEALTH MODE</button>
     <button id="logout-admin-btn">🔒 LOCK ADMIN</button>
+  </div>
+  <div id="tab-ideas" class="sec">
+    <textarea id="id-in" rows="2" placeholder="اكتب الفكرة…" dir="auto"></textarea>
+    <div class="row" style="flex-wrap:nowrap"><button id="id-add" class="main" style="flex:1">➕ حفظ</button><button id="id-mic" style="flex:1">🎤 Dictate</button><select id="id-vl" aria-label="Voice language" style="width:auto;flex:none"><option value="ar-EG">AR</option><option value="en-US">EN</option></select></div>
+    <small class="mute" id="id-st" dir="auto"></small>
+    <div id="id-list"></div>
+    <button id="id-copy" class="gold">📋 انسخ الأفكار لـ Claude</button>
   </div>
   <div id="tab-vault" class="sec"><textarea id="admin-vault-text" rows="7" placeholder="Secret passwords… (saved in this browser only)"></textarea></div>
   <div id="tab-studio" class="sec">
@@ -946,7 +959,7 @@ let lyPos=[],lyHt=[];function lyMeasure(){const h=lineEls.map(e=>e.offsetHeight)
 function lyTarget(){return actI>=0&&lyPos[actI]!==undefined?lyPos[actI]-lyH()*.16:-lyH()*.16}
 function lySet(o){lyOff=o;lyr.style.setProperty('--ty',(-o)+'px')}
 function lyClamp(o){const n=lyPos.length-1,mx=n>=0?lyPos[n]+lyHt[n]-lyH()*.6:0;return Math.max(-lyH()*.16,Math.min(mx,o))}
-function lyGo(inst){if(!SY)return;lyMeasure();lyr.classList.remove('user');if(inst){lyr.classList.add('drag');lySet(lyTarget());void lyr.offsetWidth;lyr.classList.remove('drag')}else lySet(lyTarget())}
+function lyGo(inst){if(!SY)return;lyStop();lyMeasure();lyr.classList.remove('user');if(inst){lyr.classList.add('drag');lySet(lyTarget());void lyr.offsetWidth;lyr.classList.remove('drag')}else lySet(lyTarget())}
 function lyFollow(){if(!SY)return;if(lyDown&&Date.now()-lastWheel<3000)return;lyDown=false;lyGo(false)}
 function renderLyrics(){const t=TR[cur];if(!t)return;lines=t.lyrics.split('\n');SY=getSync(t);lyr.textContent='';lineEls=lines.map((l,i)=>{const d=document.createElement('div');d.className='ln';d.dir='auto';d.textContent=l||' ';d.onclick=()=>{if(lyMoved){lyMoved=false;return}if(SY){lastWheel=0;clearTimeout(lyIdle);if(document.body.classList.contains('lyedit'))lySelect(i);A.currentTime=Math.max(0,SY.t[i]+SY.o-.25);if(A.paused)doPlay()}};lyr.append(d);return d});actI=-1;lastN=-1;wordEls=[];if(!SY&&lyAuto){document.body.classList.remove('lyrfull');lyAuto=false}lyr.classList.toggle('sync',!!SY);cancelAnimationFrame(lyTw);lyr.scrollTop=0;if(SY){lyMeasure();lineEls.forEach((e,k)=>{e.style.setProperty('--d',Math.min(6,k+1));e.style.setProperty('--dl',Math.min(8,k));e.classList.toggle('far',k>9)});lyGo(true)}
  $('#sync-row').hidden=!SY;$('#sync-tag').textContent=SY?(SY.auto?'≈ auto-synced':'✓ synced'):'';$('#off-v').textContent=SY?((SY.o>=0?'+':'')+SY.o.toFixed(1)+'s'):'';if(SY&&!A.paused)lstart();if(!SY)autoBg(cur)}
@@ -994,11 +1007,15 @@ $('#x-seek').addEventListener('pointerdown',()=>seeking=1);$('#x-seek').addEvent
 A.addEventListener('loadedmetadata',()=>{$('#x-dur').textContent=fmt(A.duration);if(resume){A.currentTime=Math.min(resume,A.duration-1);resume=0}});
 A.addEventListener('timeupdate',()=>{if(!A.duration)return;const p=A.currentTime/A.duration;$('#x-cur').textContent=fmt(A.currentTime);if(!seeking)$('#x-seek').value=p*1000;if(SY)lyricFrame();else{const ms=lyr.scrollHeight-lyr.clientHeight;if(ms>0&&Date.now()-lastWheel>4000)lyr.scrollTop=ms*p}if('mediaSession' in navigator&&navigator.mediaSession.setPositionState&&Date.now()-lastPos>1000){lastPos=Date.now();try{navigator.mediaSession.setPositionState({duration:A.duration,position:Math.min(A.currentTime,A.duration),playbackRate:A.playbackRate})}catch(e){}}if(Date.now()-lastSave>3000){lastSave=Date.now();set('kemo_last',JSON.stringify({i:cur,t:A.currentTime}))}});
 ['wheel','touchstart','touchmove','pointerdown'].forEach(ev=>lyr.addEventListener(ev,()=>{lastWheel=Date.now()},{passive:true}));
-lyr.addEventListener('pointerdown',e=>{if(!SY)return;lyDown=true;lyMoved=false;lyDY=e.clientY;lyS0=lyOff;clearTimeout(lyIdle);lyPid=e.pointerId});
-lyr.addEventListener('pointermove',e=>{if(!SY||!lyDown)return;const dy=e.clientY-lyDY;if(!lyMoved&&Math.abs(dy)<7)return;if(!lyMoved){lyMoved=true;lyr.classList.add('drag','user');try{lyr.setPointerCapture(lyPid)}catch(_){}}lySet(lyClamp(lyS0-dy));lastWheel=Date.now()},{passive:true});
-const lyUp=()=>{if(!lyDown)return;lyDown=false;if(lyMoved){lyr.classList.remove('drag');lastWheel=Date.now();clearTimeout(lyIdle);lyIdle=setTimeout(lyFollow,3600);setTimeout(()=>{lyMoved=false},60)}};
+let lyMo=0,lyV=0,lyPY=0,lyPT=0,lyWT=0;
+function lyStop(){if(lyMo){cancelAnimationFrame(lyMo);lyMo=0;lyr.classList.remove('drag')}}
+function lyHold(){lastWheel=Date.now();clearTimeout(lyIdle);lyIdle=setTimeout(lyFollow,3600)}
+function lyFling(v){lyStop();if(Math.abs(v)<.05)return;lyr.classList.add('drag','user');let last=performance.now();const step=n=>{const dt=Math.max(0,Math.min(40,n-last));last=n;const want=lyOff+v*dt,o=lyClamp(want);lySet(o);v*=Math.exp(-dt/420);lyHold();if(Math.abs(v)>.03&&o===want)lyMo=requestAnimationFrame(step);else{lyMo=0;lyr.classList.remove('drag')}};lyMo=requestAnimationFrame(step)}
+lyr.addEventListener('pointerdown',e=>{if(!SY)return;const was=!!lyMo;lyStop();lyV=0;lyPY=e.clientY;lyPT=e.timeStamp;lyDown=true;lyMoved=was;lyDY=e.clientY;lyS0=lyOff;clearTimeout(lyIdle);lyPid=e.pointerId});
+lyr.addEventListener('pointermove',e=>{if(!SY||!lyDown)return;const dy=e.clientY-lyDY;if(!lyMoved&&Math.abs(dy)<7)return;if(!lyMoved){lyMoved=true;lyr.classList.add('drag','user');try{lyr.setPointerCapture(lyPid)}catch(_){}}lySet(lyClamp(lyS0-dy));const dt=e.timeStamp-lyPT;if(dt>0){lyV=.7*((lyPY-e.clientY)/dt)+.3*lyV;lyPY=e.clientY;lyPT=e.timeStamp}lastWheel=Date.now()},{passive:true});
+const lyUp=e=>{if(!lyDown)return;lyDown=false;if(lyMoved){lyr.classList.remove('drag');lyHold();if(e&&e.timeStamp-lyPT<90)lyFling(Math.max(-6,Math.min(6,lyV*1.35)));lyV=0;setTimeout(()=>{lyMoved=false},60)}};
 lyr.addEventListener('pointerup',lyUp);lyr.addEventListener('pointercancel',lyUp);addEventListener('pointerup',lyUp);addEventListener('pointercancel',lyUp);
-lyr.addEventListener('wheel',e=>{if(!SY)return;e.preventDefault();lyr.classList.add('user');lySet(lyClamp(lyOff+e.deltaY));lastWheel=Date.now();clearTimeout(lyIdle);lyIdle=setTimeout(lyFollow,3600)},{passive:false});
+lyr.addEventListener('wheel',e=>{if(!SY)return;e.preventDefault();const to=lyClamp((lyMo?lyWT:lyOff)+e.deltaY*(e.deltaMode?40:1.6));lyStop();lyWT=to;lyr.classList.add('drag','user');const step=()=>{const d=lyWT-lyOff;lySet(Math.abs(d)<.6?lyWT:lyOff+d*.2);lyHold();if(Math.abs(d)<.6){lyMo=0;lyr.classList.remove('drag')}else lyMo=requestAnimationFrame(step)};lyMo=requestAnimationFrame(step)},{passive:false});
 new ResizeObserver(()=>{if(SY)lyGo(true)}).observe(lyr);
 /* full-screen lyric controls */
 (()=>{const P=$('#lf-play'),pu=()=>{P.innerHTML=A.paused?IC.play:IC.pause};$('#lf-prev').innerHTML=IC.prev;$('#lf-next').innerHTML=IC.next;pu();$('#lf-prev').onclick=()=>$('#x-prev').click();$('#lf-next').onclick=()=>$('#x-next').click();P.onclick=()=>toggle();
@@ -1447,15 +1464,15 @@ async function publishCfg(obj){if(!ghTok())throw new Error('Add your GitHub toke
 async function loadPubCfg(){try{const r=await fetch('site-config.json?'+Date.now(),{cache:'no-store'});let j=null;if(r.ok){try{j=await r.json()}catch(e){}}else if(r.status===404)j={};if(!j||typeof j!=='object'||Array.isArray(j))return;if(JSON.stringify(j)===JSON.stringify(PUBCFG))return;PUBCFG=j;set('kemo_pubcfg',JSON.stringify(j));CFG=mg(cfgBase(),LS('kemo_cfg',{}));applyCfg()}catch(e){}}
 loadPubCfg();
 /* voice notes */
-let vRec=null,vTimer=0;
-const vSt=t=>{const e=$('#nt-st');if(e)e.textContent=t||''},vBtn=on=>{const b=$('#nt-mic');if(b){b.textContent=on?'⏹ Stop':'🎤 Dictate';b.classList.toggle('red',!!on)}};
-function vInsert(txt){txt=(txt||'').trim();if(!txt){vSt('Heard nothing. Try again closer to the mic.');return}const cur=get('kemo_notes')||'',nv=cur+(cur&&!/\s$/.test(cur)?'\n':'')+txt;set('kemo_notes',nv);const t=$('#nt');if(t){t.value=nv;t.dispatchEvent(new Event('input'));t.scrollTop=t.scrollHeight}vSt('✓ Added')}
+let vRec=null,vTimer=0,vT=null;
+const vSt=t=>{const e=$(vT?vT.st:'#nt-st');if(e)e.textContent=t||''},vBtn=on=>{const b=$(vT?vT.mic:'#nt-mic');if(b){b.textContent=on?'⏹ Stop':'🎤 Dictate';b.classList.toggle('red',!!on)}};
+function vInsert(txt){txt=(txt||'').trim();if(!txt){vSt('Heard nothing. Try again closer to the mic.');return}if(vT){vT.add(txt);return}const cur=get('kemo_notes')||'',nv=cur+(cur&&!/\s$/.test(cur)?'\n':'')+txt;set('kemo_notes',nv);const t=$('#nt');if(t){t.value=nv;t.dispatchEvent(new Event('input'));t.scrollTop=t.scrollHeight}vSt('✓ Added')}
 function voiceCancel(){if(vRec){try{vRec.cancel()}catch(e){}vRec=null}clearInterval(vTimer);vBtn(false)}
 async function toWav(blob){const ab=await blob.arrayBuffer(),c=new(window.AudioContext||window.webkitAudioContext)(),d=await c.decodeAudioData(ab);try{c.close()}catch(e){}const sr=16000,oc=new OfflineAudioContext(1,Math.max(1,Math.ceil(d.duration*sr)),sr),src=oc.createBufferSource();src.buffer=d;src.connect(oc.destination);src.start();const x=(await oc.startRendering()).getChannelData(0),v=new DataView(new ArrayBuffer(44+x.length*2)),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
  w(0,'RIFF');v.setUint32(4,36+x.length*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,x.length*2,true);for(let i=0;i<x.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);return v.buffer}
 const b64a=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
 async function geminiTranscribe(wav,lang){const j=await jf(`${aiBase('gemini')}/models/${encodeURIComponent(aiModel('gemini'))}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':aiKey('gemini')},body:JSON.stringify({contents:[{parts:[{text:'Transcribe this audio exactly as spoken. Language hint: '+lang+' (Egyptian Arabic is common: write Arabic in Arabic script and keep English words in English). Output only the transcript, no commentary. If there is no speech, output nothing.'},{inline_data:{mime_type:'audio/wav',data:b64a(wav)}}]}],generationConfig:{temperature:0}})});return((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||'').join('').trim()}
-async function voiceToggle(){if(vRec){vRec.stop();return}const lang=($('#nt-vl')||{}).value||'ar-EG',SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+async function voiceToggle(){if(vRec){vRec.stop();return}const lang=(vT?$(vT.lang):$('#nt-vl')||{}).value||'ar-EG',SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(aiKey('gemini')&&navigator.mediaDevices&&window.MediaRecorder){try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),mr=new MediaRecorder(st),ch=[],t0=Date.now();let off=false;mr.ondataavailable=e=>{e.data&&e.data.size&&ch.push(e.data)};
   mr.onstop=async()=>{st.getTracks().forEach(t=>t.stop());clearInterval(vTimer);vRec=null;vBtn(false);if(off)return;vSt('⏳ Transcribing…');try{vInsert(await geminiTranscribe(await toWav(new Blob(ch,{type:mr.mimeType||'audio/webm'})),lang))}catch(e){vSt('⚠️ '+aiErr(e))}};
   vRec={stop:()=>{mr.state!=='inactive'&&mr.stop()},cancel:()=>{off=true;mr.state!=='inactive'&&mr.stop()}};mr.start();vBtn(true);vTimer=setInterval(()=>{const q=Math.round((Date.now()-t0)/1000);vSt('🔴 Recording '+Math.floor(q/60)+':'+String(q%60).padStart(2,'0'));if(q>=300&&vRec)vRec.stop()},500)}catch(e){vSt('⚠️ Microphone blocked. Allow microphone access for this site.')}return}
@@ -1463,8 +1480,19 @@ async function voiceToggle(){if(vRec){vRec.stop();return}const lang=($('#nt-vl')
   r.onerror=e=>vSt(e.error==='network'||e.error==='service-not-allowed'?'⚠️ This browser blocks built-in dictation (Brave does). Add a free Gemini key in Settings → AI and it will work.':e.error==='not-allowed'?'⚠️ Microphone blocked. Allow microphone access.':'⚠️ '+e.error);
   r.onend=()=>{vRec=null;vBtn(false)};vRec={stop:()=>r.stop(),cancel:()=>{r.onend=null;r.onresult=null;r.abort()}};try{r.start();vBtn(true);vSt('🔴 Listening…')}catch(e){vRec=null}return}
  vSt('⚠️ Voice needs a Gemini key (Settings → AI → Gemini) in this browser.')}
-function voiceBind(){const sel=$('#nt-vl');sel.value=get('kemo_voice_lang')||'ar-EG';sel.onchange=()=>set('kemo_voice_lang',sel.value);$('#nt-mic').onclick=voiceToggle;
+function voiceBind(){const sel=$('#nt-vl');sel.value=get('kemo_voice_lang')||'ar-EG';sel.onchange=()=>set('kemo_voice_lang',sel.value);$('#nt-mic').onclick=()=>{if(!vRec)vT=null;voiceToggle()};
  $('#nt-rd').onclick=()=>{try{if(speechSynthesis.speaking){speechSynthesis.cancel();return}const t=$('#nt'),tx=(t.selectionEnd>t.selectionStart?t.value.slice(t.selectionStart,t.selectionEnd):t.value).trim();if(!tx){toast('Nothing to read');return}const u=new SpeechSynthesisUtterance(tx);u.lang=sel.value;speechSynthesis.speak(u)}catch(e){toast('Read aloud not supported here')}}}
+
+
+/* ============ ADMIN IDEAS ============ */
+(()=>{const get_=()=>LS('kemo_ideas',[]),put=a=>{set('kemo_ideas',JSON.stringify(a));draw()};
+ function add(t){t=(t||'').trim();if(!t)return;put([{id:Date.now()+Math.random(),t,d:0,at:new Date().toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})},...get_()]);$('#id-st').textContent='✓ اتحفظت'}
+ function draw(){const L=$('#id-list');L.textContent='';get_().forEach(x=>{const d=el('div','idea'+(x.d?' done':'')),s=el('span'),m=el('small'),ok=el('button','sm'),rm=el('button','sm');s.dir='auto';s.textContent=x.t;m.textContent=x.at;s.append(m);ok.textContent=x.d?'↩':'✓';rm.textContent='✕';ok.onclick=()=>put(get_().map(y=>y.id===x.id?{...y,d:y.d?0:1}:y));rm.onclick=()=>put(get_().filter(y=>y.id!==x.id));d.append(s,ok,rm);L.append(d)})}
+ const inp=$('#id-in');inp.value=get('kemo_idea_draft')||'';inp.oninput=()=>set('kemo_idea_draft',inp.value);
+ $('#id-add').onclick=()=>{if(!inp.value.trim())return;add(inp.value);inp.value='';set('kemo_idea_draft','')};
+ $('#id-mic').onclick=()=>{if(!vRec)vT={mic:'#id-mic',st:'#id-st',lang:'#id-vl',add};voiceToggle()};
+ $('#id-copy').onclick=async()=>{const a=get_().filter(x=>!x.d);if(!a.length){toast('مفيش أفكار مفتوحة');return}try{await navigator.clipboard.writeText('عايزك تعمل الحاجات دي في موقع kemo-search:\n'+a.slice().reverse().map((x,i)=>(i+1)+'. '+x.t).join('\n'));toast('📋 اتنسخت')}catch(e){toast('Copy blocked by browser')}};
+ closers['admin-modal']=()=>{if(vT)voiceCancel()};draw()})();
 
 /* ============ 23. LIQUID DOCK ============ */
 (()=>{const dk=$('#dock'),pill=$('#dk-pill'),lens=$('#dk-lens'),bt=()=>[...dk.querySelectorAll('button')];let cur=null;
