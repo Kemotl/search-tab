@@ -217,6 +217,9 @@ html.stealth.hidecur,html.stealth.hidecur *{cursor:auto!important}
 @media(pointer:coarse){button,.btn{min-height:42px}}
 .rm *,.rm *::before,.rm *::after{animation:none!important;transition:none!important}
 .rm .rv{opacity:1;translate:0;scale:1}
+.rm .sync .ln{transition:transform .4s cubic-bezier(.4,.2,0,1) calc(var(--dl,0)*55ms),opacity .35s ease,filter .35s ease,color .35s ease!important}
+.rm .sync.drag .ln{transition:none!important}
+.rm .sync .wd{transition:color .3s ease,text-shadow .3s ease!important}
 
 /* ===== v3: animations, lyric sync, phone ===== */
 @property --p{syntax:'<percentage>';inherits:false;initial-value:0%}
@@ -251,7 +254,6 @@ html.stealth.hidecur,html.stealth.hidecur *{cursor:auto!important}
 .sync .ln.far{visibility:hidden;filter:none;will-change:auto}
 .sync .ln.past{opacity:calc(.3 - var(--d,3)*.07)}
 .sync.drag .ln{transition:none!important}
-@media(prefers-reduced-motion:reduce){.sync .ln{transition:opacity .2s,color .2s!important}}
 .sync.user .ln{opacity:.85;filter:none}
 #lf-ctl{display:none}
 body.lyrfull #lf-ctl{display:flex;align-items:center;gap:12px;justify-content:center;padding-top:10px}
@@ -1427,7 +1429,7 @@ function voiceBind(){const sel=$('#nt-vl');sel.value=get('kemo_voice_lang')||'ar
 (()=>{const dk=$('#dock'),pill=$('#dk-pill'),lens=$('#dk-lens'),bt=()=>[...dk.querySelectorAll('button')];let cur=null;
  const box=b=>({l:b.offsetLeft,w:b.offsetWidth});
  function place(anim){if(!dk.offsetWidth||dk.classList.contains('press'))return;const b=dk.querySelector('button.on');if(!b)return;const n=box(b);
-  if(anim&&cur&&!RM&&Math.abs(cur.l-n.l)>2){const a=cur,lo=Math.min(a.l,n.l),span=Math.abs(n.l-a.l)+Math.max(a.w,n.w);pill.getAnimations().forEach(x=>x.cancel());pill.animate([{left:a.l+'px',width:a.w+'px'},{left:lo+'px',width:span+'px',offset:.45},{left:n.l+'px',width:n.w+'px'}],{duration:600,easing:'cubic-bezier(.25,1.2,.45,1)'})}
+  if(anim&&cur&&Math.abs(cur.l-n.l)>2){const a=cur,lo=Math.min(a.l,n.l),span=Math.abs(n.l-a.l)+Math.max(a.w,n.w);pill.getAnimations().forEach(x=>x.cancel());pill.animate([{left:a.l+'px',width:a.w+'px'},{left:lo+'px',width:span+'px',offset:.45},{left:n.l+'px',width:n.w+'px'}],{duration:600,easing:'cubic-bezier(.25,1.2,.45,1)'})}
   pill.style.left=n.l+'px';pill.style.width=n.w+'px';cur=n}
  new MutationObserver(()=>place(true)).observe(dk,{subtree:true,attributes:true,attributeFilter:['class']});
  addEventListener('resize',()=>place(false));addEventListener('load',()=>place(false));setTimeout(()=>place(false),400);setTimeout(()=>place(false),1500);
