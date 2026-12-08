@@ -255,6 +255,11 @@ html.stealth.hidecur,html.stealth.hidecur *{cursor:auto!important}
 .sync .ln.past{opacity:calc(.3 - var(--d,3)*.07)}
 .sync.drag .ln{transition:none!important}
 .sync.user .ln{opacity:.85;filter:none}
+#ln-tools{display:none}
+body.lyedit #ln-tools{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 2px}
+#ln-info{font-size:.8rem;font-weight:700;letter-spacing:.04em}
+#ln-tools .row{gap:6px;justify-content:center}
+.sync .ln.sel{outline:1.5px dashed rgba(255,255,255,.4);outline-offset:-4px;border-radius:14px}
 #lf-ctl{display:none}
 body.lyrfull #lf-ctl{display:flex;align-items:center;gap:12px;justify-content:center;padding-top:10px}
 #lf-ctl svg{width:20px;height:20px;fill:currentColor;display:block;margin:auto}
@@ -568,9 +573,10 @@ html.boot .hero>.av{animation-delay:1.2s,0s}
     </section>
 
     <section class="card glass tilt rv" id="lyrics-box">
-      <div class="chead"><h3 id="lyrics-title">LYRICS</h3><span class="row"><button class="sm" id="lyr-full" title="Full-screen lyrics" aria-label="Full-screen lyrics">⤢</button><button class="sm" id="ls-m">A−</button><button class="sm" id="ls-p">A+</button></span></div>
+      <div class="chead"><h3 id="lyrics-title">LYRICS</h3><span class="row"><button class="sm" id="lyr-edit" title="Edit lyric timing" aria-label="Edit lyric timing">✎</button><button class="sm" id="lyr-full" title="Full-screen lyrics" aria-label="Full-screen lyrics">⤢</button><button class="sm" id="ls-m">A−</button><button class="sm" id="ls-p">A+</button></span></div>
       <div class="row" id="sync-row" hidden style="justify-content:center;margin-bottom:6px"><button class="sm" id="off-m" aria-label="Lyrics earlier">« −0.2s</button><span class="mute" style="font-size:.7rem;text-align:center"><span id="sync-tag"></span> <span id="off-v">0.0s</span></span><button class="sm" id="off-p" aria-label="Lyrics later">+0.2s »</button></div>
       <div id="lyrics-text" dir="auto">Select a track...</div>
+      <div id="ln-tools"><span id="ln-info" dir="ltr"></span><div class="row"><button class="sm" data-d="-.5">−.5</button><button class="sm" data-d="-.1">−.1</button><button class="sm gold" id="ln-now" title="Set this line to the current playback time">⌖ Now</button><button class="sm" data-d=".1">+.1</button><button class="sm" data-d=".5">+.5</button><button class="sm" id="ln-play">▶</button></div><small class="mute">Tap a line to select &amp; hear it. Late? press −. Or play until the singer starts the line, then ⌖ Now.</small></div>
       <div id="lf-ctl"><button id="lf-prev" aria-label="Previous"></button><button id="lf-play" aria-label="Play or pause"></button><button id="lf-next" aria-label="Next"></button><input type="range" id="lf-seek" min="0" max="1000" value="0" aria-label="Seek"></div>
     </section>
 
@@ -669,7 +675,7 @@ html.boot .hero>.av{animation-delay:1.2s,0s}
 <p class="mute" style="font-size:.74rem;line-height:1.5">SAVE LOCAL changes only this device. PUBLISH commits the lyrics and sync to your GitHub repo, and every device gets them in about a minute.</p>
 <div class="row"><button id="pub-one" class="gold" style="flex:1">🌍 Publish this song</button><button id="pub-all" style="flex:1">🌍 Publish all my local edits</button></div>
 <details id="gh-set"><summary>GitHub setup (once)</summary><input type="password" id="gh-token" placeholder="GitHub token (fine-grained)" autocomplete="off" spellcheck="false"><input type="text" id="gh-repo" placeholder="owner/repo" autocomplete="off" spellcheck="false"><small class="mute" style="display:block;margin-top:6px;line-height:1.5">Create a fine-grained token for only this repo with <b>Contents: Read and write</b>. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--a)">Create token</a>. It stays in this browser only.</small><button class="sm" id="gh-forget" style="margin-top:6px">Forget token</button></details></div>
-<div class="tapbox"><div class="row" style="justify-content:space-between"><b>🎯 TAP-SYNC</b><span class="mute" id="tap-st" style="font-size:.8rem">0/0</span></div><p class="mute" style="font-size:.74rem">1) Pick a track and paste its full lyrics, one line per line. 2) Press ⚡ Auto-sync for an instant estimate from the audio. 3) For exact timing use Tap-sync: tap at the start of each line (keys T / Enter).</p><div id="tap-line" dir="auto">Pick a track, then press Start.</div><div id="tap-next" class="mute" dir="auto"></div><div class="row"><button id="auto-sync" class="main">⚡ Auto-sync</button><button id="tap-start">▶ Tap-sync</button><button id="tap-go" class="gold" disabled>TAP</button><button id="tap-undo" disabled>↩ Undo</button><button id="sync-clear" class="sm">Clear sync</button></div></div>
+<div class="tapbox"><div class="row" style="justify-content:space-between"><b>🎯 TAP-SYNC</b><span class="mute" id="tap-st" style="font-size:.8rem">0/0</span></div><p class="mute" style="font-size:.74rem">1) Pick a track and paste its full lyrics, one line per line. 2) Press ⚡ Auto-sync for an instant estimate from the audio. 3) For exact timing use Tap-sync: tap at the start of each line (keys T / Enter).</p><div id="tap-line" dir="auto">Pick a track, then press Start.</div><div id="tap-next" class="mute" dir="auto"></div><div class="row"><button id="auto-sync" class="main">⚡ Auto-sync</button><select id="tap-rate" aria-label="Tap-sync playback speed" style="width:auto"><option value="0.5">0.5×</option><option value="0.75" selected>0.75×</option><option value="1">1×</option></select><button id="tap-start">▶ Tap-sync</button><button id="tap-go" class="gold" disabled>TAP</button><button id="tap-undo" disabled>↩ Undo</button><button id="sync-clear" class="sm">Clear sync</button></div></div>
   </div>
 </div></div>
 
@@ -925,8 +931,19 @@ function lySet(o){lyOff=o;lyr.style.setProperty('--ty',(-o)+'px')}
 function lyClamp(o){const n=lyPos.length-1,mx=n>=0?lyPos[n]+lyHt[n]-lyH()*.6:0;return Math.max(-lyH()*.16,Math.min(mx,o))}
 function lyGo(inst){if(!SY)return;lyMeasure();lyr.classList.remove('user');if(inst){lyr.classList.add('drag');lySet(lyTarget());void lyr.offsetWidth;lyr.classList.remove('drag')}else lySet(lyTarget())}
 function lyFollow(){if(!SY)return;if(lyDown&&Date.now()-lastWheel<3000)return;lyDown=false;lyGo(false)}
-function renderLyrics(){const t=TR[cur];if(!t)return;lines=t.lyrics.split('\n');SY=getSync(t);lyr.textContent='';lineEls=lines.map((l,i)=>{const d=document.createElement('div');d.className='ln';d.dir='auto';d.textContent=l||' ';d.onclick=()=>{if(lyMoved){lyMoved=false;return}if(SY){lastWheel=0;clearTimeout(lyIdle);A.currentTime=Math.max(0,SY.t[i]+SY.o+.01);if(A.paused)doPlay()}};lyr.append(d);return d});actI=-1;lastN=-1;wordEls=[];if(!SY&&lyAuto){document.body.classList.remove('lyrfull');lyAuto=false}lyr.classList.toggle('sync',!!SY);cancelAnimationFrame(lyTw);lyr.scrollTop=0;if(SY){lyMeasure();lineEls.forEach((e,k)=>{e.style.setProperty('--d',Math.min(6,k+1));e.style.setProperty('--dl',Math.min(8,k));e.classList.toggle('far',k>9)});lyGo(true)}
+function renderLyrics(){const t=TR[cur];if(!t)return;lines=t.lyrics.split('\n');SY=getSync(t);lyr.textContent='';lineEls=lines.map((l,i)=>{const d=document.createElement('div');d.className='ln';d.dir='auto';d.textContent=l||' ';d.onclick=()=>{if(lyMoved){lyMoved=false;return}if(SY){lastWheel=0;clearTimeout(lyIdle);if(document.body.classList.contains('lyedit'))lySelect(i);A.currentTime=Math.max(0,SY.t[i]+SY.o-.25);if(A.paused)doPlay()}};lyr.append(d);return d});actI=-1;lastN=-1;wordEls=[];if(!SY&&lyAuto){document.body.classList.remove('lyrfull');lyAuto=false}lyr.classList.toggle('sync',!!SY);cancelAnimationFrame(lyTw);lyr.scrollTop=0;if(SY){lyMeasure();lineEls.forEach((e,k)=>{e.style.setProperty('--d',Math.min(6,k+1));e.style.setProperty('--dl',Math.min(8,k));e.classList.toggle('far',k>9)});lyGo(true)}
  $('#sync-row').hidden=!SY;$('#sync-tag').textContent=SY?(SY.auto?'≈ auto-synced':'✓ synced'):'';$('#off-v').textContent=SY?((SY.o>=0?'+':'')+SY.o.toFixed(1)+'s'):'';if(SY&&!A.paused)lstart();if(!SY)autoBg(cur)}
+let lySel=-1;
+function lyCur(){return lySel>=0&&lySel<lines.length?lySel:Math.max(actI,0)}
+function lyInfo(){$('#ln-info').textContent=SY?('#'+(lyCur()+1)+' / '+lines.length+' · '+(SY.t[lyCur()]+SY.o).toFixed(2)+'s'):'no sync'}
+function lySelect(i){lySel=i;lineEls.forEach((e,k)=>e.classList.toggle('sel',k===i));lyInfo()}
+function lyEditSet(i,v){if(!SY)return;const t=TR[cur],u=LS('kemo_sync',{}),arr=SY.t.slice(),lo=i>0?arr[i-1]+.02:0,hi=i<arr.length-1?arr[i+1]-.02:1e9;arr[i]=+Math.min(hi,Math.max(lo,v-SY.o)).toFixed(2);u[t.id]={t:arr,o:SY.o,auto:0};set('kemo_sync',JSON.stringify(u));SY.t=arr;SY.auto=0;$('#sync-tag').textContent='✓ synced';lyInfo()}
+function lyHear(i){A.currentTime=Math.max(0,SY.t[i]+SY.o-.25);if(A.paused)doPlay()}
+$('#lyr-edit').onclick=()=>{if(!SY){toast('This track has no sync to edit yet');return}document.body.classList.toggle('lyedit');lySel=-1;lineEls.forEach(e=>e.classList.remove('sel'));lyInfo();requestAnimationFrame(()=>lyGo(true))};
+document.querySelectorAll('#ln-tools [data-d]').forEach(b=>b.onclick=()=>{if(!SY)return;const i=lyCur();lyEditSet(i,SY.t[i]+SY.o+ +b.dataset.d);lySelect(i);lyHear(i)});
+$('#ln-now').onclick=()=>{if(!SY)return;const i=lyCur();lyEditSet(i,A.currentTime-.12*A.playbackRate);lySelect(i)};
+$('#ln-play').onclick=()=>{if(SY)lyHear(lyCur())};
+setInterval(()=>{if(document.body.classList.contains('lyedit'))lyInfo()},400);
 const autoTried={};
 function autoBg(i){const t=TR[i];if(!t)return;const row=$('#sync-row'),tag=$('#sync-tag');if(!CFG.sync){row.hidden=false;tag.textContent='sync is off (Settings)';return}
  const L=t.lyrics.split('\n');if(L.length<4||/^No lyrics/i.test(t.lyrics))return;const key=t.id+':'+L.length+':'+L[0].length;if(autoTried[key]||LS('kemo_autotried',{})[key])return;autoTried[key]=1;
@@ -935,7 +952,7 @@ function autoBg(i){const t=TR[i];if(!t)return;const row=$('#sync-row'),tag=$('#s
 function activate(i){const pv=actI;if(actI>=0&&lineEls[actI]){lineEls[actI].classList.remove('act');lineEls[actI].textContent=lines[actI]||' '}actI=i;wordEls=[];wordStart=[];lastN=-1;lineEls.forEach((e,k)=>{e.classList.toggle('past',k<i);e.classList.toggle('far',Math.abs(k-i)>9);e.style.setProperty('--d',Math.min(6,Math.abs(k-i)));e.style.setProperty('--dl',i>=pv?(k>=i?Math.min(8,k-i):0):(k<=i?Math.min(8,i-k):0))});if(i<0){if(Date.now()-lastWheel>3500)lyGo(false);return}const d=lineEls[i];d.classList.add('act');d.textContent='';const tot=lines[i].replace(/\s/g,'').length||1;let c=0;lines[i].split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){d.append(' ');return}const sp=document.createElement('span');sp.className='wd';sp.textContent=w;d.append(sp);wordEls.push(sp);wordStart.push(c/tot);c+=w.length});
  if(Date.now()-lastWheel>3500)lyGo(false)}
 function findIdx(t){let lo=0,hi=SY.t.length-1,r=-1;while(lo<=hi){const m=(lo+hi)>>1;if(SY.t[m]<=t){r=m;lo=m+1}else hi=m-1}return r}
-function lyricFrame(){if(!SY||!lyrOn)return;const t=A.currentTime-SY.o,i=findIdx(t);if(i!==actI)activate(i);if(i<0)return;const t0=SY.t[i],t1=SY.t[i+1]!==undefined?SY.t[i+1]:t0+5,span=Math.max(.4,Math.min(t1,t0+8)-t0)*.9,f=(t-t0)/span;if(!CFG.words)return;let n=0;for(let k=0;k<wordStart.length;k++)if(f>=wordStart[k])n=k+1;if(n!==lastN){wordEls.forEach((w,k)=>w.classList.toggle('on',k<n));lastN=n}}
+function lyricFrame(){if(!SY||!lyrOn)return;const t=A.currentTime-SY.o+.12,i=findIdx(t);if(i!==actI)activate(i);if(i<0)return;const t0=SY.t[i],t1=SY.t[i+1]!==undefined?SY.t[i+1]:t0+5,span=Math.max(.4,Math.min(t1,t0+8)-t0)*.9,f=(t-t0)/span;if(!CFG.words)return;let n=0;for(let k=0;k<wordStart.length;k++)if(f>=wordStart[k])n=k+1;if(n!==lastN){wordEls.forEach((w,k)=>w.classList.toggle('on',k<n));lastN=n}}
 function lloop(){lraf=0;if(A.paused||document.hidden||!SY||!lyrOn)return;lyricFrame();lraf=requestAnimationFrame(lloop)}
 function lstart(){if(!lraf&&SY)lraf=requestAnimationFrame(lloop)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)lstart()});
@@ -1194,12 +1211,12 @@ function isOpen(id){const m=document.getElementById(id);return m&&!m.hidden}
 setTimeout(()=>{if(FINE&&innerWidth>700)input.focus({preventScroll:true})},900);
 
 /* ============ 16. TAP-SYNC, DOCK, EXTRAS ============ */
-const tap={on:0,i:0,t:[],idx:0,L:[]};
+const tap={on:0,i:0,t:[],idx:0,L:[]};let tapSlow=0;setInterval(()=>{if(!tap.on&&tapSlow){tapSlow=0;A.playbackRate=spd}},700);
 function tapShow(){const L=tap.L;$('#tap-st').textContent=Math.min(tap.i,L.length)+'/'+L.length;$('#tap-line').textContent=tap.on?(L[tap.i]||'♪'):(tap.i>=L.length&&L.length?'✅ Done! Sync saved.':'Pick a track, then press Start.');$('#tap-next').textContent=tap.on?(L[tap.i+1]||''):''}
 function tapSkipBlank(){while(tap.on&&tap.i<tap.L.length&&!tap.L[tap.i].trim()){tap.t[tap.i]=+((tap.t[tap.i-1]||0)+.05).toFixed(2);tap.i++}}
 function tapFinish(){tap.on=0;for(let k=1;k<tap.t.length;k++)if(tap.t[k]<=tap.t[k-1])tap.t[k]=+(tap.t[k-1]+.05).toFixed(2);const u=LS('kemo_sync',{});u[TR[tap.idx].id]={t:tap.t,o:0};set('kemo_sync',JSON.stringify(u));$('#tap-go').disabled=$('#tap-undo').disabled=true;if(cur===tap.idx)renderLyrics();tapShow();toast('✅ Sync saved for '+TR[tap.idx].title);confetti()}
-function tapHit(){if(!tap.on)return;tap.t[tap.i]=Math.max(0,+(A.currentTime-.15).toFixed(2));tap.i++;beep(700);tapSkipBlank();if(tap.i>=tap.L.length)tapFinish();else tapShow()}
-$('#tap-start').onclick=()=>{const idx=+ss.value;tap.idx=idx;tap.L=TR[idx].lyrics.split('\n');if(tap.L.length<3){toast('Add the full lyrics first (Save local), then sync');return}tap.t=[];tap.i=0;tap.on=1;loadTrack(idx,false);A.currentTime=0;doPlay();$('#tap-go').disabled=$('#tap-undo').disabled=false;tapSkipBlank();tapShow()};
+function tapHit(){if(!tap.on)return;tap.t[tap.i]=Math.max(0,+(A.currentTime-.15*A.playbackRate).toFixed(2));tap.i++;beep(700);tapSkipBlank();if(tap.i>=tap.L.length)tapFinish();else tapShow()}
+$('#tap-start').onclick=()=>{const idx=+ss.value;tap.idx=idx;tap.L=TR[idx].lyrics.split('\n');if(tap.L.length<3){toast('Add the full lyrics first (Save local), then sync');return}tap.t=[];tap.i=0;tap.on=1;loadTrack(idx,false);A.currentTime=0;tapSlow=1;A.playbackRate=+$('#tap-rate').value;A.preservesPitch=true;doPlay();$('#tap-go').disabled=$('#tap-undo').disabled=false;tapSkipBlank();tapShow()};
 $('#tap-go').addEventListener('pointerdown',e=>{e.preventDefault();tapHit()});
 $('#tap-undo').onclick=()=>{if(!tap.on||tap.i===0)return;tap.i--;tap.t.length=tap.i;A.currentTime=Math.max(0,(tap.t[tap.i-1]||0)-.5);tapShow()};
 $('#sync-clear').onclick=()=>{const t=TR[+ss.value],u=LS('kemo_sync',{});delete u[t.id];set('kemo_sync',JSON.stringify(u));if(TR[cur]===t)renderLyrics();toast('Sync cleared for '+t.title)};
