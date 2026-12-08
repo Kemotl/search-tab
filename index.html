@@ -246,8 +246,8 @@ html.stealth.hidecur,html.stealth.hidecur *{cursor:auto!important}
 .toast{transition:translate .45s cubic-bezier(.3,1.8,.5,1),opacity .3s}
 /* synced lyrics */
 .ln{padding:5px 8px;border-radius:12px;transform-origin:center}
-.sync{overflow:hidden!important;touch-action:none;-webkit-user-select:none;user-select:none}
-.sync .ln{font-size:1.3em;line-height:1.5;padding:8px 14px;font-weight:700;opacity:calc(.8 - var(--d,3)*.1);filter:blur(calc(var(--d,3)*.7px));scale:.9;cursor:pointer;transform:translate3d(0,var(--ty,0px),0);will-change:transform;transition:transform .85s cubic-bezier(.22,1,.36,1) calc(var(--dl,0)*42ms),opacity .65s ease,filter .65s ease,scale .65s cubic-bezier(.2,.9,.3,1)}
+.sync{width:100%;align-self:stretch;overflow:hidden!important;touch-action:none;-webkit-user-select:none;user-select:none}
+.sync .ln{font-size:1.3em;line-height:1.5;padding:8px 14px;font-weight:700;opacity:calc(.8 - var(--d,3)*.1);filter:blur(calc(var(--d,3)*.7px));scale:.9;cursor:pointer;position:absolute;left:0;right:0;top:0;box-sizing:border-box;transform:translate3d(0,calc(var(--ly,0px) + var(--ty,0px)),0);will-change:transform;transition:transform .85s cubic-bezier(.22,1,.36,1) calc(var(--dl,0)*42ms),opacity .65s ease,filter .65s ease,scale .65s cubic-bezier(.2,.9,.3,1)}
 .sync.drag .ln{transition:none!important}
 .sync.user .ln{opacity:.85;filter:none}
 #lf-ctl{display:none}
@@ -443,7 +443,7 @@ main,.top{max-width:var(--mw,1100px)}
  body:not(.scrollmode)[data-tab=music] #player.pl-open{flex:1;min-height:0;display:flex;flex-direction:column}
  body:not(.scrollmode)[data-tab=music] #player.pl-open .plw{flex:1;min-height:0}
  body:not(.scrollmode)[data-tab=music] #player.pl-open #x-list{flex:1;max-height:none;min-height:0}
- body:not(.scrollmode)[data-tab=music] #lyrics-box{flex:1;min-height:0;display:flex;flex-direction:column}
+ body:not(.scrollmode)[data-tab=music] #lyrics-box{width:100%;flex:1;min-height:0;display:flex;flex-direction:column}
  body:not(.scrollmode)[data-tab=music] #lyrics-text{flex:1;height:auto;min-height:0}
  body:not(.scrollmode)[data-tab=focus] #focus{margin-top:4dvh}
  body.lyrfull[data-tab=music] #player{display:none}
@@ -909,12 +909,13 @@ function getSync(t){if(!CFG.sync)return null;const n=t.lyrics.split('\n').length
 let lyTw=0,lySp=null;
 function lyScrollTo(y,dur){cancelAnimationFrame(lyTw);y=Math.max(0,y);const y0=lyr.scrollTop,dy=y-y0;if(Math.abs(dy)<1)return;if(RM||dur<=0){lyr.scrollTop=y;return}const t0=performance.now(),ez=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;const st=n=>{const k=Math.min(1,(n-t0)/dur);lyr.scrollTop=y0+dy*ez(k);if(k<1)lyTw=requestAnimationFrame(st)};lyTw=requestAnimationFrame(st)}
 const lyH=()=>lyr.clientHeight;let lyOff=0,lyDY=0,lyDown=false,lyMoved=false,lyS0=0,lyIdle=0;
-function lyTarget(){const d=lineEls[actI];return d?d.offsetTop-lyH()*.28:-lyH()*.28}
+let lyPos=[],lyHt=[];function lyMeasure(){const h=lineEls.map(e=>e.offsetHeight);let y=0;lyPos=h.map(x=>{const r=y;y+=x+10;return r});lyHt=h;lineEls.forEach((e,k)=>e.style.setProperty('--ly',lyPos[k]+'px'))}
+function lyTarget(){return actI>=0&&lyPos[actI]!==undefined?lyPos[actI]+(lyHt[actI]||0)/2-lyH()*.36:-lyH()*.28}
 function lySet(o){lyOff=o;lyr.style.setProperty('--ty',(-o)+'px')}
-function lyClamp(o){const L=lineEls[lineEls.length-1],mx=L?L.offsetTop+L.offsetHeight-lyH()*.6:0;return Math.max(-lyH()*.28,Math.min(mx,o))}
-function lyGo(inst){if(!SY)return;lyr.classList.remove('user');if(inst){lyr.classList.add('drag');lySet(lyTarget());void lyr.offsetWidth;lyr.classList.remove('drag')}else lySet(lyTarget())}
+function lyClamp(o){const n=lyPos.length-1,mx=n>=0?lyPos[n]+lyHt[n]-lyH()*.6:0;return Math.max(-lyH()*.28,Math.min(mx,o))}
+function lyGo(inst){if(!SY)return;lyMeasure();lyr.classList.remove('user');if(inst){lyr.classList.add('drag');lySet(lyTarget());void lyr.offsetWidth;lyr.classList.remove('drag')}else lySet(lyTarget())}
 function lyFollow(){if(SY&&!lyDown)lyGo(false)}
-function renderLyrics(){const t=TR[cur];if(!t)return;lines=t.lyrics.split('\n');SY=getSync(t);lyr.textContent='';lineEls=lines.map((l,i)=>{const d=document.createElement('div');d.className='ln';d.dir='auto';d.textContent=l||' ';d.onclick=()=>{if(lyMoved){lyMoved=false;return}if(SY){lastWheel=0;clearTimeout(lyIdle);A.currentTime=Math.max(0,SY.t[i]+SY.o+.01);if(A.paused)doPlay()}};lyr.append(d);return d});actI=-1;lastN=-1;wordEls=[];lyr.classList.toggle('sync',!!SY);cancelAnimationFrame(lyTw);lyr.scrollTop=0;if(SY){lineEls.forEach((e,k)=>{e.style.setProperty('--d',Math.min(6,k+1));e.style.setProperty('--dl',Math.min(8,k))});lyGo(true)}
+function renderLyrics(){const t=TR[cur];if(!t)return;lines=t.lyrics.split('\n');SY=getSync(t);lyr.textContent='';lineEls=lines.map((l,i)=>{const d=document.createElement('div');d.className='ln';d.dir='auto';d.textContent=l||' ';d.onclick=()=>{if(lyMoved){lyMoved=false;return}if(SY){lastWheel=0;clearTimeout(lyIdle);A.currentTime=Math.max(0,SY.t[i]+SY.o+.01);if(A.paused)doPlay()}};lyr.append(d);return d});actI=-1;lastN=-1;wordEls=[];lyr.classList.toggle('sync',!!SY);cancelAnimationFrame(lyTw);lyr.scrollTop=0;if(SY){lyMeasure();lineEls.forEach((e,k)=>{e.style.setProperty('--d',Math.min(6,k+1));e.style.setProperty('--dl',Math.min(8,k))});lyGo(true)}
  $('#sync-row').hidden=!SY;$('#sync-tag').textContent=SY?(SY.auto?'≈ auto-synced':'✓ synced'):'';$('#off-v').textContent=SY?((SY.o>=0?'+':'')+SY.o.toFixed(1)+'s'):'';if(SY&&!A.paused)lstart();if(!SY)autoBg(cur)}
 const autoTried={};
 function autoBg(i){const t=TR[i];if(!t)return;const row=$('#sync-row'),tag=$('#sync-tag');if(!CFG.sync){row.hidden=false;tag.textContent='sync is off (Settings)';return}
