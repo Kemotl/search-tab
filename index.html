@@ -262,6 +262,11 @@ body.lyrfull #lf-ctl{display:flex;align-items:center;gap:12px;justify-content:ce
 #lf-prev,#lf-next{width:40px;height:40px;border-radius:50%;padding:0;color:#fff}
 #lf-seek{flex:1;min-width:0}
 @media(max-width:760px){body:not(.scrollmode)[data-tab=music] #vis{display:none}}
+body.lyrfull[data-tab=music]:not(.scrollmode) #lyrics-box{position:fixed;inset:0;z-index:60;width:auto;max-width:none;height:auto;margin:0;border-radius:0;border:0;padding:max(12px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));background:rgba(9,6,28,.6);-webkit-backdrop-filter:blur(30px) saturate(1.5);backdrop-filter:blur(30px) saturate(1.5);transform:none!important;animation:none;box-shadow:none}
+body.lyrfull[data-tab=music]:not(.scrollmode) #lyrics-box::before,body.lyrfull[data-tab=music]:not(.scrollmode) #lyrics-box::after{display:none}
+body.lyrfull #lyr-full{font-size:0}
+body.lyrfull #lyr-full::after{content:'✕';font-size:.9rem}
+html[data-perf=fast] body.lyrfull[data-tab=music]:not(.scrollmode) #lyrics-box{background:rgb(14,10,38);-webkit-backdrop-filter:none;backdrop-filter:none}
 .sync .ln.act{opacity:1;filter:none;cursor:default;color:#fff}
 .sp{pointer-events:none}
 .wd{color:rgba(255,255,255,.42);transition:color .3s ease,text-shadow .3s ease}
@@ -919,7 +924,7 @@ function lyTarget(){return actI>=0&&lyPos[actI]!==undefined?lyPos[actI]-lyH()*.1
 function lySet(o){lyOff=o;lyr.style.setProperty('--ty',(-o)+'px')}
 function lyClamp(o){const n=lyPos.length-1,mx=n>=0?lyPos[n]+lyHt[n]-lyH()*.6:0;return Math.max(-lyH()*.16,Math.min(mx,o))}
 function lyGo(inst){if(!SY)return;lyMeasure();lyr.classList.remove('user');if(inst){lyr.classList.add('drag');lySet(lyTarget());void lyr.offsetWidth;lyr.classList.remove('drag')}else lySet(lyTarget())}
-function lyFollow(){if(SY&&!lyDown)lyGo(false)}
+function lyFollow(){if(!SY)return;if(lyDown&&Date.now()-lastWheel<3000)return;lyDown=false;lyGo(false)}
 function renderLyrics(){const t=TR[cur];if(!t)return;lines=t.lyrics.split('\n');SY=getSync(t);lyr.textContent='';lineEls=lines.map((l,i)=>{const d=document.createElement('div');d.className='ln';d.dir='auto';d.textContent=l||' ';d.onclick=()=>{if(lyMoved){lyMoved=false;return}if(SY){lastWheel=0;clearTimeout(lyIdle);A.currentTime=Math.max(0,SY.t[i]+SY.o+.01);if(A.paused)doPlay()}};lyr.append(d);return d});actI=-1;lastN=-1;wordEls=[];if(!SY&&lyAuto){document.body.classList.remove('lyrfull');lyAuto=false}lyr.classList.toggle('sync',!!SY);cancelAnimationFrame(lyTw);lyr.scrollTop=0;if(SY){lyMeasure();lineEls.forEach((e,k)=>{e.style.setProperty('--d',Math.min(6,k+1));e.style.setProperty('--dl',Math.min(8,k));e.classList.toggle('far',k>9)});lyGo(true)}
  $('#sync-row').hidden=!SY;$('#sync-tag').textContent=SY?(SY.auto?'≈ auto-synced':'✓ synced'):'';$('#off-v').textContent=SY?((SY.o>=0?'+':'')+SY.o.toFixed(1)+'s'):'';if(SY&&!A.paused)lstart();if(!SY)autoBg(cur)}
 const autoTried={};
@@ -958,7 +963,7 @@ A.addEventListener('timeupdate',()=>{if(!A.duration)return;const p=A.currentTime
 lyr.addEventListener('pointerdown',e=>{if(!SY)return;lyDown=true;lyMoved=false;lyDY=e.clientY;lyS0=lyOff;clearTimeout(lyIdle);lyPid=e.pointerId});
 lyr.addEventListener('pointermove',e=>{if(!SY||!lyDown)return;const dy=e.clientY-lyDY;if(!lyMoved&&Math.abs(dy)<7)return;if(!lyMoved){lyMoved=true;lyr.classList.add('drag','user');try{lyr.setPointerCapture(lyPid)}catch(_){}}lySet(lyClamp(lyS0-dy));lastWheel=Date.now()},{passive:true});
 const lyUp=()=>{if(!lyDown)return;lyDown=false;if(lyMoved){lyr.classList.remove('drag');lastWheel=Date.now();clearTimeout(lyIdle);lyIdle=setTimeout(lyFollow,3600);setTimeout(()=>{lyMoved=false},60)}};
-lyr.addEventListener('pointerup',lyUp);lyr.addEventListener('pointercancel',lyUp);
+lyr.addEventListener('pointerup',lyUp);lyr.addEventListener('pointercancel',lyUp);addEventListener('pointerup',lyUp);addEventListener('pointercancel',lyUp);
 lyr.addEventListener('wheel',e=>{if(!SY)return;e.preventDefault();lyr.classList.add('user');lySet(lyClamp(lyOff+e.deltaY));lastWheel=Date.now();clearTimeout(lyIdle);lyIdle=setTimeout(lyFollow,3600)},{passive:false});
 new ResizeObserver(()=>{if(SY)lyGo(true)}).observe(lyr);
 /* full-screen lyric controls */
