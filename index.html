@@ -547,6 +547,24 @@ html:not(.rm) .idea.bye{animation:bye .28s ease-in forwards}
 @supports (animation-timeline:view()){html:not(.rm) :is(#cfg-body .cr,#cfg-body .cgrp,#cfg-body .cbtns,#x-list>*,#ql>*,#tools-modal .sec>*){animation:rev linear both;animation-timeline:view();animation-range:entry 0% entry 100%}}
 html:not(.rm) button,html:not(.rm) .btn{transition:transform .35s cubic-bezier(.3,2.2,.5,1),background-color .25s,color .25s,box-shadow .3s,opacity .25s}
 html:not(.rm) button:active,html:not(.rm) .btn:active{transition-duration:.08s}
+
+/* ===== optional YouTube mode ===== */
+#yt-box{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;gap:10px;min-width:0;width:100%;justify-self:stretch;align-self:stretch}
+#yt-box[hidden],body:not(.ytmode) #yt-box,body.ytmode #player,body.ytmode #lyrics-box,body.ytmode .mini{display:none!important}
+body.ytmode #yt-box{display:flex}
+#yt-bg{position:absolute;inset:-40px;z-index:-1;background:center/cover no-repeat;filter:blur(40px) saturate(1.6) brightness(.45);transition:background-image .5s}
+#yt-form{display:flex;flex-direction:column;gap:8px}#yt-form[hidden]{display:none}
+#yt-frame{width:100%;min-width:0;height:clamp(204px,52vw,320px);border-radius:16px;overflow:hidden;background:#000;flex:none}
+#yt-frame iframe,#yt-player{width:100%;height:100%;border:0;display:block}
+.yt-ctl{justify-content:center;flex-wrap:nowrap}.yt-ctl button.on{outline:2px solid var(--pop)}
+#yt-list{display:flex;flex-direction:column;gap:5px;max-height:320px;overflow-y:auto}
+#yt-list button{display:flex;gap:10px;align-items:center;text-align:start;border-radius:12px;padding:5px 8px;flex:none;min-height:46px}
+#yt-list img{width:56px;height:34px;object-fit:cover;border-radius:6px;flex:none}
+#yt-list span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#yt-list button.on{outline:2px solid var(--pop)}
+#yt-lines{max-height:240px;overflow-y:auto;font-weight:700;font-size:1.15rem;line-height:1.5;flex:none}#yt-lines[hidden]{display:none}
+#yt-lines p{margin:0;padding:6px 4px;opacity:.35;transition:opacity .3s}#yt-lines p.act{opacity:1}
+@media(max-width:760px){body.ytmode:not(.scrollmode)[data-tab=music] .cols{height:auto}}
+@media(max-width:760px){body.ytmode:not(.scrollmode)[data-tab=home] #yt-box,body.ytmode:not(.scrollmode)[data-tab=focus] #yt-box{display:none!important}}
 </style>
 </head>
 <body>
@@ -598,8 +616,26 @@ html:not(.rm) button:active,html:not(.rm) .btn:active{transition-duration:.08s}
   </section>
 
   <div class="cols">
+    <section class="card glass" id="yt-box" hidden>
+      <div id="yt-bg"></div>
+      <div class="chead"><h3>▶ YouTube</h3><span class="row"><button class="sm" id="yt-set" aria-label="Playlist settings">⚙</button><button class="sm" id="yt-off">🎵 أغانيّ</button></span></div>
+      <div id="yt-form" hidden>
+        <input type="text" id="yt-url" placeholder="لينك البلاي ليست (Public أو Unlisted)" dir="auto" autocomplete="off">
+        <input type="password" id="yt-key" placeholder="YouTube Data API key (اختياري)" autocomplete="off">
+        <div class="row"><button class="main" id="yt-load">تشغيل</button><a class="btn sm" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">🔑 Get key</a></div>
+        <small class="mute" dir="rtl">من غير مفتاح: أول 200 أغنية من غير قايمة أسماء. بالمفتاح: كل الأغاني وبحث. الإعلانات من يوتيوب نفسه والموقع ما يقدرش يشيلها.</small>
+      </div>
+      <div id="yt-frame"><div id="yt-player"></div></div>
+      <div class="now"><div id="yt-title" dir="auto">—</div><div id="yt-artist" dir="auto"></div></div>
+      <div class="seek"><span id="yt-cur">0:00</span><input type="range" id="yt-seek" min="0" max="1000" value="0" aria-label="Seek"><span id="yt-dur">0:00</span></div>
+      <div class="row yt-ctl"><button id="yt-shuf" aria-label="Shuffle">🔀</button><button id="yt-prev" aria-label="Previous">⏮</button><button id="yt-play" class="main" aria-label="Play or pause">▶</button><button id="yt-next" aria-label="Next">⏭</button><button id="yt-lyr" aria-label="Lyrics">📜</button></div>
+      <small class="mute" id="yt-st" dir="auto"></small>
+      <div id="yt-lines" hidden></div>
+      <input type="text" id="yt-find" placeholder="ابحث في القايمة…" dir="auto" hidden>
+      <div id="yt-list"></div>
+    </section>
     <section class="card glass tilt rv" id="player">
-      <div class="chead"><h3>⚡ XEMOX™ Audio</h3><span class="row"><button class="sm" id="x-pl" title="Tracks" aria-label="Track list">☰</button><button class="sm" id="x-shuf" title="Shuffle"></button><button class="sm" id="x-rep" title="Repeat"></button><button class="sm" id="x-spd" title="Speed">1x</button></span></div>
+      <div class="chead"><h3>⚡ XEMOX™ Audio</h3><span class="row"><button class="sm" id="yt-on" title="YouTube mode" aria-label="YouTube mode">▶ YT</button><button class="sm" id="x-pl" title="Tracks" aria-label="Track list">☰</button><button class="sm" id="x-shuf" title="Shuffle"></button><button class="sm" id="x-rep" title="Repeat"></button><button class="sm" id="x-spd" title="Speed">1x</button></span></div>
       <canvas id="vis" width="400" height="56"></canvas>
       <div class="now"><div id="x-title">Welcome to XemoX</div><div id="x-artist">Select a track</div></div>
       <div class="seek"><span id="x-cur">0:00</span><input type="range" id="x-seek" min="0" max="1000" value="0" aria-label="Seek"><span id="x-dur">0:00</span></div>
@@ -1364,11 +1400,11 @@ const CFGTABS={
   return[grp('Assistant'),crow('System prompt',null,ta,true),crow('Memory','Past messages sent each time',rng('ai.mem',2,30,2)),crow('Creativity','Temperature',rng('ai.temp',0,1,.1)),crow('AI can change the site','Looks and settings, on this device only',swt('ai.ctl')),crow('Apply AI changes without asking',null,swt('ai.auto')),
   (()=>{const d=el('div','cbtns');d.append(cbtn('🔑 Forget saved API keys',()=>{['gemini','deepseek','kimi'].forEach(p=>{try{localStorage.removeItem('kemo_key_'+p)}catch(e){}});aiUI();toast('API keys removed from this browser')}),cbtn('🗑 Clear chat',()=>$('#ai-clear').click()));return d})(),
   el('p','cnote','Keys are saved only in this browser. Anyone using this browser profile could read them, so never use a shared computer.')]}],
- data:['💾 Data',()=>{const keys=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(((k.startsWith('kemo_')&&!k.startsWith('kemo_key_')&&k!=='kemo_admin_vault'&&k!=='kemo_is_admin'))||['cp','perf','motion','bench'].includes(k))o[k]=localStorage.getItem(k)}return o};
+ data:['💾 Data',()=>{const keys=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(((k.startsWith('kemo_')&&!k.startsWith('kemo_key_')&&k!=='kemo_yt_key'&&k!=='kemo_admin_vault'&&k!=='kemo_is_admin'))||['cp','perf','motion','bench'].includes(k))o[k]=localStorage.getItem(k)}return o};
   const ta=el('textarea');ta.rows=4;ta.placeholder='Paste exported settings here…';let rt=0;
   const reset=cbtn('⚠️ Reset everything',()=>{if(!rt){rt=1;reset.textContent='Tap again to confirm';setTimeout(()=>{rt=0;reset.textContent='⚠️ Reset everything'},3000);return}Object.keys(keys()).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()},'sm red');
   const d1=el('div','cbtns');d1.append(cbtn('📋 Copy settings',async()=>{try{await navigator.clipboard.writeText(JSON.stringify(keys()));toast('📋 Settings copied')}catch(e){toast('Copy blocked, use Download')}}),cbtn('⬇️ Download file',()=>{const b=new Blob([JSON.stringify(keys(),null,1)],{type:'application/json'}),a=el('a');a.href=URL.createObjectURL(b);a.download='kemo-settings.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}));
-  const d2=el('div','cbtns');d2.append(cbtn('⬆️ Import',()=>{try{const o=JSON.parse(ta.value);if(!o||typeof o!=='object')throw 0;let n=0;for(const k in o){if(typeof o[k]==='string'&&((k.startsWith('kemo_')&&!k.startsWith('kemo_key_')&&k!=='kemo_admin_vault'&&k!=='kemo_is_admin')||['cp','perf','motion','bench'].includes(k))){set(k,o[k]);n++}}toast('Imported '+n+' items');setTimeout(()=>location.reload(),600)}catch(e){toast('That is not valid settings JSON')}}),reset);
+  const d2=el('div','cbtns');d2.append(cbtn('⬆️ Import',()=>{try{const o=JSON.parse(ta.value);if(!o||typeof o!=='object')throw 0;let n=0;for(const k in o){if(typeof o[k]==='string'&&((k.startsWith('kemo_')&&!k.startsWith('kemo_key_')&&k!=='kemo_yt_key'&&k!=='kemo_admin_vault'&&k!=='kemo_is_admin')||['cp','perf','motion','bench'].includes(k))){set(k,o[k]);n++}}toast('Imported '+n+' items');setTimeout(()=>location.reload(),600)}catch(e){toast('That is not valid settings JSON')}}),reset);
   const d3=el('div','cbtns');const pb=cbtn('🌍 Publish my look to all devices',async()=>{pb.disabled=true;const t0=pb.textContent;pb.textContent='⏳ Publishing…';try{await publishCfg();toast('🌍 Published. Other devices update in about a minute.');confetti()}catch(e){toast('⚠️ '+(e.message||e))}pb.disabled=false;pb.textContent=t0});
   d3.append(pb,cbtn('⬇️ site-config.json',()=>{const b=new Blob([JSON.stringify(ownCfg(),null,1)],{type:'application/json'}),a=el('a');a.href=URL.createObjectURL(b);a.download='site-config.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}),cbtn('🧹 Remove published',async()=>{try{await publishCfg({});toast('Published settings removed')}catch(e){toast('⚠️ '+(e.message||e))}},'sm red'));
   return[grp('Backup'),el('p','cnote','Includes theme, layout, links, favorites, lyrics edits and sync. API keys and the vault are never exported.'),d1,ta,d2,grp('Share with all devices'),el('p','cnote','Makes your current look and settings the default on every device that has not customized it (AI keys and chat are never included). Uses the GitHub token from Admin → Studio.'),d3]}]
@@ -1546,6 +1582,49 @@ $$('.modal').forEach(m=>{const box=m.querySelector('.mbox');if(!box)return;let y
  box.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy<8){box.style.translate='';box.classList.remove('dragging');return}if(e.cancelable)e.preventDefault();box.classList.add('dragging');box.style.translate='0 '+(dy-8)+'px'},{passive:false});
  const end=e=>{if(y0===null)return;y0=null;box.classList.remove('dragging');const fast=dy>40&&dy/Math.max(1,e.timeStamp-t0)>.6;if(e.type==='touchend'&&(dy>130||fast)){m.dataset.cancel?$(m.dataset.cancel).click():closeM(m.id);setTimeout(()=>box.style.translate='',340)}else box.style.translate=''};
  box.addEventListener('touchend',end);box.addEventListener('touchcancel',end)});
+
+
+/* ============ YOUTUBE MODE (optional, official player) ============ */
+(()=>{let P=null,apiP=null,ready=false,Q=[],pos=0,order=[],shuf=false,own=false,fails=0,lrc=null,lrcFor='',showL=false,seeking=false,gen=0;
+ const box=$('#yt-box'),st=t=>$('#yt-st').textContent=t||'',fm=x=>{x=Math.max(0,x|0);return(x/60|0)+':'+String(x%60).padStart(2,'0')};
+ const parse=u=>{u=(u||'').trim();let list=(u.match(/[?&]list=([\w-]+)/)||[])[1]||(/^(PL|OL|UU|FL|RD)[\w-]{8,}$/.test(u)?u:''),v=(u.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/)||[])[1]||'';return{list,v}};
+ const pause=()=>{try{ready&&P.pauseVideo()}catch(e){}};
+ function api(){return apiP||(apiP=new Promise((ok,no)=>{if(window.YT&&YT.Player)return ok();window.onYouTubeIframeAPIReady=ok;const t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';t.onerror=()=>{apiP=null;t.remove();no(new Error('يوتيوب ما حمّلش. لو Brave Shields حاجبه، جرّب تسمح للموقع.'))};document.head.append(t)}))}
+ async function player(){await api();if(P)return new Promise(ok=>{const w=()=>ready?ok():setTimeout(w,100);w()});return new Promise(ok=>{P=new YT.Player('yt-player',{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0},events:{onReady:()=>{ready=true;ok()},onStateChange:state,onError:err}})})}
+ function state(e){const S=YT.PlayerState;$('#yt-play').textContent=e.data===S.PLAYING?'⏸':'▶';if(e.data===S.PLAYING){if(!A.paused)A.pause();fails=0;st('');if(box.offsetParent===null)return pause();meta()}if(e.data===S.ENDED&&own)step(1)}
+ function err(){fails++;if(fails>8){st('⚠️ مش قادر أشغّل. اتأكد إن البلاي ليست Public أو Unlisted.');return}st('⏭ الأغنية دي ممنوع تتشغّل برّه يوتيوب، بعدّيها');setTimeout(()=>step(1),700)}
+ function meta(){const d=P.getVideoData?P.getVideoData():{};const q=own?Q[order[pos]]:null,id=d.video_id||q?.id;$('#yt-title').textContent=d.title||q?.t||'—';$('#yt-artist').textContent=(d.author||q?.a||'').replace(/ - Topic$/,'');if(id)$('#yt-bg').style.backgroundImage=`url(https://i.ytimg.com/vi/${id}/mqdefault.jpg)`;if(!own){const l=P.getPlaylist&&P.getPlaylist();if(l)st((P.getPlaylistIndex()+1)+' / '+l.length)}else{st((pos+1)+' / '+order.length);mark()}if(id&&id!==lrcFor)lyrics(id)}
+ function mark(){const i=order[pos];$$('#yt-list button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i))}
+ function mix(){const cur_=order[pos]??0;order=Q.map((_,i)=>i);if(shuf){for(let i=order.length-1;i>0;i--){const j=rnd(i+1)|0;[order[i],order[j]]=[order[j],order[i]]}order.splice(order.indexOf(cur_),1);order.unshift(cur_)}pos=order.indexOf(cur_)}
+ function playAt(n){if(!ready||!Q.length)return;pos=(n+order.length)%order.length;P.loadVideoById(Q[order[pos]].id);set('kemo_yt_pos',String(order[pos]))}
+ function step(d){if(!ready)return;if(own)playAt(pos+d);else d>0?P.nextVideo():P.previousVideo()}
+ async function fetchAll(list,key){const out=[];let tok='';do{const r=await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=${encodeURIComponent(list)}&pageToken=${tok}&key=${encodeURIComponent(key)}`);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));for(const x of j.items||[]){const n=x.snippet;if(n.title==='Private video'||n.title==='Deleted video')continue;out.push({id:n.resourceId.videoId,t:n.title,a:(n.videoOwnerChannelTitle||'').replace(/ - Topic$/,'')})}tok=j.nextPageToken||'';st('⏳ '+out.length+' أغنية…')}while(tok&&out.length<2000);return out}
+ function drawList(){const L=$('#yt-list');L.textContent='';$('#yt-find').hidden=!Q.length;Q.forEach((x,i)=>{const b=document.createElement('button'),im=document.createElement('img'),t=document.createElement('span');b.dataset.i=i;im.loading='lazy';im.alt='';im.src=`https://i.ytimg.com/vi/${x.id}/default.jpg`;t.dir='auto';t.textContent=x.t;b.append(im,t);b.onclick=()=>{playAt(order.indexOf(i));$('#yt-frame').scrollIntoView({block:'nearest',behavior:'smooth'})};L.append(b)})}
+ async function load(autoplay){const{list,v}=parse(get('kemo_yt_url')),key=(get('kemo_yt_key')||'').trim(),g=++gen;if(!list&&!v){$('#yt-form').hidden=false;st(get('kemo_yt_url')?'⚠️ اللينك ده مش لينك بلاي ليست أو فيديو يوتيوب':'الصق لينك البلاي ليست');return}
+  st('⏳ بحمّل…');lrcFor='';Q=[];order=[];own=false;drawList();
+  try{let items=[],warn='';if(list&&key){try{items=await fetchAll(list,key)}catch(e){warn='⚠️ المفتاح: '+e.message}}else if(!list)items=[{id:v,t:v,a:''}];
+   await player();if(g!==gen)return;
+   if(items.length){own=true;Q=items;const saved=+get('kemo_yt_pos')||0;pos=0;order=[saved<Q.length?saved:0];mix();drawList();const id=Q[order[pos]].id;autoplay?P.loadVideoById(id):P.cueVideoById(id);$('#yt-title').textContent=Q[order[pos]].t;$('#yt-artist').textContent=Q[order[pos]].a;mark();st(Q.length+' أغنية')}
+   else{(autoplay?P.loadPlaylist:P.cuePlaylist).call(P,{list,listType:'playlist'});st(warn||'جاهز، دوس ▶')}
+   $('#yt-form').hidden=!warn}catch(e){st('⚠️ '+e.message);$('#yt-form').hidden=false}}
+ async function lyrics(id){lrcFor=id;lrc=null;$('#yt-lines').textContent='';const title=$('#yt-title').textContent.replace(/\(.*?\)|\[.*?\]|\|.*$|official|video|audio|lyrics?/gi,'').trim(),art=$('#yt-artist').textContent,dur=P.getDuration?P.getDuration():0;
+  try{const r=await fetch('https://lrclib.net/api/search?q='+encodeURIComponent((title.includes('-')?title:art+' '+title).replace(/-/g,' ')),{signal:AbortSignal.timeout(8000)});const j=await r.json();if(id!==lrcFor)return;const h=j.find(x=>x.syncedLyrics&&dur&&Math.abs(x.duration-dur)<=3);
+   if(h){lrc=h.syncedLyrics.split('\n').map(l=>{const m=l.match(/^\[(\d+):([\d.]+)\](.*)/);return m&&{t:+m[1]*60+ +m[2],x:m[3].trim()||'♪'}}).filter(Boolean);lrc.forEach(l=>{const p=document.createElement('p');p.dir='auto';p.textContent=l.x;p.onclick=()=>P.seekTo(l.t,true);$('#yt-lines').append(p)})}}catch(e){}
+  if(id===lrcFor&&!lrc)$('#yt-lines').textContent='مفيش ليركس متزامنة للأغنية دي';$('#yt-lines').hidden=!showL}
+ setInterval(()=>{if(!ready||!document.body.classList.contains('ytmode'))return;if(box.offsetParent===null){if(P.getPlayerState&&P.getPlayerState()===1)pause();return}const t=P.getCurrentTime?P.getCurrentTime()||0:0,d=P.getDuration?P.getDuration()||0:0;$('#yt-cur').textContent=fm(t);$('#yt-dur').textContent=fm(d);if(!seeking)$('#yt-seek').value=d?t/d*1000:0;
+  if(lrc&&showL){let i=-1;while(i+1<lrc.length&&lrc[i+1].t<=t+.15)i++;const L=$('#yt-lines'),e=L.children[i];if(e&&!e.classList.contains('act')){L.querySelector('.act')?.classList.remove('act');e.classList.add('act');L.scrollTo({top:e.offsetTop-L.offsetTop-L.clientHeight/3,behavior:'smooth'})}}},300);
+ function mode(on){document.body.classList.toggle('ytmode',on);box.hidden=!on;set('kemo_yt_on',on?'1':'');if(on){A.pause();document.body.classList.remove('lyrfull');$('#yt-url').value=get('kemo_yt_url')||'';$('#yt-key').value=get('kemo_yt_key')||'';if(!P)load(false)}else pause();animIn([on?box:$('#player')],0,30);miniUI()}
+ $('#yt-on').onclick=()=>mode(true);$('#yt-off').onclick=()=>mode(false);
+ $('#yt-set').onclick=()=>{$('#yt-form').hidden=!$('#yt-form').hidden};
+ $('#yt-load').onclick=()=>{set('kemo_yt_url',$('#yt-url').value.trim());set('kemo_yt_key',$('#yt-key').value.trim());set('kemo_yt_pos','0');load(true)};
+ $('#yt-play').onclick=()=>{if(!ready){load(true);return}P.getPlayerState()===1?P.pauseVideo():P.playVideo()};
+ $('#yt-next').onclick=()=>step(1);$('#yt-prev').onclick=()=>step(-1);
+ $('#yt-shuf').onclick=()=>{shuf=!shuf;$('#yt-shuf').classList.toggle('on',shuf);if(own)mix();else if(ready)P.setShuffle(shuf)};
+ $('#yt-lyr').onclick=()=>{showL=!showL;$('#yt-lines').hidden=!showL;$('#yt-lyr').classList.toggle('on',showL)};
+ $('#yt-seek').oninput=()=>seeking=true;$('#yt-seek').onchange=e=>{seeking=false;if(ready)P.seekTo(e.target.value/1000*P.getDuration(),true)};
+ $('#yt-find').oninput=e=>{const q=e.target.value.toLowerCase();$$('#yt-list button').forEach(b=>{const x=Q[+b.dataset.i];b.style.display=(x.t+' '+x.a).toLowerCase().includes(q)?'':'none'})};
+ A.addEventListener('play',pause);
+ if(get('kemo_yt_on'))mode(true)})();
 
 /* ============ 23. LIQUID DOCK ============ */
 (()=>{const dk=$('#dock'),pill=$('#dk-pill'),lens=$('#dk-lens'),bt=()=>[...dk.querySelectorAll('button')];let cur=null;
