@@ -596,6 +596,9 @@ html:not(.rm) .modal.in .mbox>*,html:not(.rm) .sec.active,html:not(.rm) #cfg-bod
 html[data-anim=fade]:not(.rm) .modal.in .mbox>*,html[data-anim=fade]:not(.rm) .sec.active{animation-name:fadein}
 html[data-anim=zoom]:not(.rm) .modal.in .mbox>*,html[data-anim=zoom]:not(.rm) .sec.active{animation-name:pop2}
 @keyframes fadein{from{opacity:0}}
+
+.launch{position:fixed;z-index:10050;display:grid;place-items:center;align-content:center;gap:10px;overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,var(--a),var(--bg));box-shadow:0 20px 70px rgba(0,0,0,.55);pointer-events:all;color:#fff}
+.launch b{font-size:2rem;line-height:1}.launch i{font-style:normal;font-weight:700;letter-spacing:.08em;font-size:1.1rem}
 </style>
 </head>
 <body>
@@ -1006,8 +1009,9 @@ $('#vl').textContent=vlang.startsWith('ar')?'AR':'EN';
 $('#vl').onclick=()=>{vlang=vlang.startsWith('ar')?'en-US':'ar-EG';set('kemo_vl',vlang);$('#vl').textContent=vlang.startsWith('ar')?'AR':'EN'};
 if(!SR){$('#mic').hidden=true;$('#vl').hidden=true}else $('#mic').onclick=()=>{const r=new SR();r.lang=vlang;r.interimResults=true;$('#mic').classList.add('rec');r.onresult=e=>{input.value=[...e.results].map(x=>x[0].transcript).join('');if(e.results[e.results.length-1].isFinal)go(input.value)};r.onend=()=>$('#mic').classList.remove('rec');r.onerror=()=>{$('#mic').classList.remove('rec');toast('Mic blocked or unavailable')};try{r.start()}catch(e){}};
 /* quick links */
-const DEFL=[{n:'YouTube',i:'▶',u:'https://www.youtube.com'},{n:'Gemini',i:'✨',u:'https://gemini.google.com'},{n:'Messenger',i:'💬',u:'https://www.messenger.com/'},{n:'GitHub',i:'💻',u:'https://github.com/Kemotl'}];
+const DEFL=[{n:'YouTube',i:'▶',u:'https://www.youtube.com'},{n:'Claude',i:'🟠',u:'https://claude.ai'},{n:'Messenger',i:'💬',u:'https://www.messenger.com/'},{n:'GitHub',i:'💻',u:'https://github.com/Kemotl'}];
 let links=LS('kemo_links',DEFL);
+if(!get('kemo_ql_claude')){links=links.map(l=>/gemini\.google\.com/.test(l.u)?{n:'Claude',i:'🟠',u:'https://claude.ai'}:l);set('kemo_links',JSON.stringify(links));set('kemo_ql_claude','1')}
 const okUrl=u=>{try{return /^https?:$/.test(new URL(u).protocol)}catch(e){return false}};
 function linksUI(){const q=$('#ql');q.innerHTML='';links.filter(l=>okUrl(l.u)).forEach(l=>{const a=document.createElement('a');a.className='glass tilt';a.style.setProperty('--k',q.children.length);a.href=l.u;const s=document.createElement('span');s.textContent=l.i||'🔗';const em=document.createElement('em');em.textContent=l.n;a.append(s,em);q.append(a)});const add=document.createElement('button');add.className='add glass';add.style.setProperty('--k',q.children.length);add.setAttribute('aria-label','Edit quick links');add.innerHTML='<span>＋</span><em>Edit</em>';add.onclick=()=>{lkList();openM('links-modal')};q.append(add);
  const L=$('#lk-list');}
@@ -1673,6 +1677,24 @@ $$('.modal').forEach(m=>{const box=m.querySelector('.mbox');if(!box)return;let y
  $('#yt-find').oninput=e=>{const q=e.target.value.toLowerCase();$$('#yt-list button').forEach(b=>{const x=Q[+b.dataset.i];b.style.display=(x.t+' '+x.a).toLowerCase().includes(q)?'':'none'})};
  A.addEventListener('play',pause);
  if(get('kemo_yt_on'))mode(true)})();
+
+
+/* ============ APP-LAUNCH ANIMATION ============ */
+(()=>{const q=$('#ql');
+ const clean=()=>$$('.launch').forEach(e=>e.remove());addEventListener('pageshow',clean);
+ q.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  if(RM||!document.body.animate)return;e.preventDefault();clean();
+  const r=a.getBoundingClientRect(),cs=getComputedStyle(a),ic=a.querySelector('span'),o=document.createElement('div');o.className='launch';o.setAttribute('aria-hidden','true');
+  const big=document.createElement('b');big.textContent=ic?ic.textContent:'🔗';const nm=document.createElement('i');nm.textContent=(a.querySelector('em')||{}).textContent||'';o.append(big,nm);document.body.append(o);
+  const from={left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:cs.borderRadius||'20px'},to={left:'0px',top:'0px',width:innerWidth+'px',height:innerHeight+'px',borderRadius:'0px'};
+  a.animate([{scale:1},{scale:.86,offset:.35},{scale:1}],{duration:260,easing:'ease-out'});
+  const sp=+CFG.speed||1,d=Math.round(480*sp);
+  o.animate([from,to],{duration:d,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});
+  big.animate([{transform:'scale(1)'},{transform:'scale(2.6)',opacity:.0}],{duration:d,delay:60,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+  nm.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:d*.6,delay:d*.25,fill:'both'});
+  document.body.animate([{filter:'none',scale:1},{filter:'blur(3px)',scale:.97}],{duration:d,fill:'forwards'});
+  setTimeout(()=>{location.href=a.href},d+60);setTimeout(clean,4000)});
+})();
 
 /* ============ 23. LIQUID DOCK ============ */
 (()=>{const dk=$('#dock'),pill=$('#dk-pill'),lens=$('#dk-lens'),bt=()=>[...dk.querySelectorAll('button')];let cur=null;
