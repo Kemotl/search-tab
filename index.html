@@ -1839,7 +1839,7 @@ function tr(s,l){const t=s.trim();if(!t)return s;const M=l==='ar'?EA:AE;let v=M.
 let lang=get('kemo_lang')==='ar'?'ar':'en';
 window.T=s=>tr(String(s),lang);window.LANG=()=>lang;
 const AT=['placeholder','title','aria-label'],orig=new WeakMap(),ours=new WeakMap(),SKIP=/^(SCRIPT|STYLE|TEXTAREA|CODE)$/;
-function doText(n){const p=n.parentNode;if(!p||SKIP.test(p.nodeName)||(p.closest&&p.closest('#lyr-lines,.lyr,.no-i18n,#tl,[data-noi18n]')))return;const v=n.nodeValue;if(!v.trim())return;let o=orig.get(n);if(o===undefined||ours.get(n)!==v){o=v;orig.set(n,o)}const t=tr(o,lang);if(t!==v){ours.set(n,t);n.nodeValue=t}else ours.set(n,v)}
+function doText(n){const p=n.parentNode;if(!p||SKIP.test(p.nodeName)||(p.closest&&p.closest('#lyrics-text,#lyr-lines,.lyr,.no-i18n,#tl,[data-noi18n]')))return;const v=n.nodeValue;if(!v.trim())return;let o=orig.get(n);if(o===undefined||ours.get(n)!==v){o=v;orig.set(n,o)}const t=tr(o,lang);if(t!==v){ours.set(n,t);n.nodeValue=t}else ours.set(n,v)}
 function doEl(e){let st=orig.get(e);AT.forEach(a=>{if(!e.hasAttribute(a))return;const v=e.getAttribute(a);st=st||{};const s=st[a];if(!s||s.o===undefined||s.u!==v){st[a]={o:v,u:v}}const t=tr(st[a].o,lang);st[a].u=t;if(t!==v)e.setAttribute(a,t)});if(st)orig.set(e,st)}
 function walk(n){if(n.nodeType===3)doText(n);else if(n.nodeType===1){if(n.hasAttribute&&AT.some(a=>n.hasAttribute(a)))doEl(n);if(SKIP.test(n.nodeName))return;for(let c=n.firstChild;c;c=c.nextSibling)walk(c)}}
 let q=new Set(),raf=0;const flush=()=>{raf=0;const a=[...q];q.clear();a.forEach(n=>{if(n.isConnected)walk(n)})};
