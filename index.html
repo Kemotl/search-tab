@@ -628,6 +628,16 @@ html.launching .blobs,html.launching #fx{visibility:hidden}
 }
 #x-note{font-size:.72rem;margin-top:2px;white-space:pre-wrap;opacity:.8}
 #x-art{scrollbar-width:none}#x-art button{white-space:nowrap;flex:none}
+
+/* ===== iOS-26 style liquid glass: clear lens pill + glass dock/mini ===== */
+html.liquid .dock.glass,html.liquid .mini.glass{background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.04) 40%,rgba(255,255,255,.09));border:1px solid rgba(255,255,255,.34);-webkit-backdrop-filter:blur(16px) saturate(230%) brightness(1.12);backdrop-filter:blur(16px) saturate(230%) brightness(1.12);box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.7),inset -1px -1px 1px rgba(255,255,255,.28),inset 0 0 18px rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.35)}
+html.liquid #dk-pill{background:radial-gradient(120% 90% at 25% 0%,rgba(255,255,255,.42),rgba(255,255,255,.1) 55%,rgba(255,255,255,.2));border:1px solid rgba(255,255,255,.5);-webkit-backdrop-filter:blur(2px) saturate(220%) brightness(1.35) contrast(1.05);backdrop-filter:blur(2px) saturate(220%) brightness(1.35) contrast(1.05);box-shadow:inset 2px 2px 2px rgba(255,255,255,.85),inset -2px -2px 3px rgba(255,255,255,.4),inset 0 0 16px rgba(255,255,255,.22),0 6px 16px rgba(0,0,0,.3);transform-origin:center;transition:left .55s cubic-bezier(.25,1.4,.45,1),width .55s cubic-bezier(.25,1.4,.45,1),transform .35s cubic-bezier(.3,1.6,.5,1)}
+html.liquid .dock.press #dk-pill{transform:scale(1.1,1.22);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+html.liquid .dock button.on{text-shadow:0 1px 6px rgba(0,0,0,.35)}
+html.liquid #dk-lens{display:none}
+html.liquid .dock button,html.liquid .dock button:hover,html.liquid .dock button:active{box-shadow:none!important;border:0!important;background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.liquid[data-perf=fast] .dock.glass,html.liquid[data-perf=fast] .mini.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(60,50,120,.72)}
+html.liquid[data-perf=fast] #dk-pill{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.26)}
 </style>
 </head>
 <body>
