@@ -654,6 +654,17 @@ html.liquid[data-perf=fast] #dk-pill{backdrop-filter:none;background:rgba(255,25
 #admin-modal .tabs button{padding:8px 1px;font-size:.56rem;white-space:nowrap}
 #as-box summary{cursor:pointer;list-style:none;padding:2px 0}#as-box[open] summary{margin-bottom:8px}
 #as-box{display:flex;flex-direction:column}
+
+/* Balanced = lighter: same motions, cheaper effects (no per-line blur, smaller/simpler backdrop blur) */
+html[data-perf=balanced]{--bl:6px;--bs:120%}
+html[data-perf=balanced] .sync .ln{filter:none}
+html.liquid[data-perf=balanced] .glass{-webkit-backdrop-filter:blur(calc(var(--bl)*var(--bm,1)));backdrop-filter:blur(calc(var(--bl)*var(--bm,1)))}
+html.liquid[data-perf=balanced] .dock.glass,html.liquid[data-perf=balanced] .mini.glass{-webkit-backdrop-filter:none;backdrop-filter:none}
+html.liquid[data-perf=balanced] .dock.glass::before{-webkit-backdrop-filter:blur(8px) saturate(150%);backdrop-filter:blur(8px) saturate(150%)}
+html.liquid[data-perf=balanced] .mini.glass{-webkit-backdrop-filter:blur(8px) saturate(150%);backdrop-filter:blur(8px) saturate(150%)}
+html.liquid[data-perf=balanced] #dk-pill{-webkit-backdrop-filter:saturate(130%);backdrop-filter:saturate(130%)}
+html.liquid[data-perf=balanced] .dock.press #dk-pill{backdrop-filter:url(#lgl2) saturate(130%)}
+html[data-perf=balanced] .sbox,html[data-perf=balanced] nav.top{box-shadow:0 6px 18px rgba(0,0,0,.25)}
 </style>
 </head>
 <body>
@@ -1379,7 +1390,7 @@ $('#psb').onclick=()=>{sync();openM('ps-modal')};
 
 /* ============ 14. PERFORMANCE LAB ============ */
 (()=>{
-const LV=['quality','balanced','fast'],PFS=[{n:64,half:0,tr:40,v:1,vid:1},{n:26,half:1,tr:70,v:2,vid:1},{n:0,half:1,tr:110,v:3,vid:0}];
+const LV=['quality','balanced','fast'],PFS=[{n:64,half:0,tr:40,v:1,vid:1},{n:12,half:1,tr:70,v:2,vid:1},{n:0,half:1,tr:110,v:3,vid:0}];
 const DESC={auto:'Tests this device at start, and lowers the level by itself if it stutters.',quality:'Everything on: video, particles, full glass blur.',balanced:'Fewer particles, blur only on bars and windows. Same animations.',fast:'Still background, no blur or particles. Same animations, much smoother.'};
 if(!get('kemo_pm2')){set('kemo_pm2','1');set('perf','balanced');set('kemo_drop','0')}
 let mode=get('perf')||'balanced',lvl=0,drop=0,bench=LS('bench',null),benching=0;drop=Math.min(2,+get('kemo_drop')||0);
