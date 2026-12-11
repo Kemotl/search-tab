@@ -1451,7 +1451,15 @@ let tab='home';const mini=$('#mini');
 function miniUI(){const show=tab!=='music'&&(tab!=='focus'||document.body.classList.contains('scrollmode'))&&(A.currentTime>.1||!A.paused);mini.classList.toggle('show',show);$('#mini-t').textContent=TR[cur]?'🎵 '+TR[cur].title:'';$('#mini-p').innerHTML=A.paused?IC.play:IC.pause}
 function setTab(t){tab=t;document.body.dataset.tab=t;$$('#dock button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));if(document.body.classList.contains('scrollmode')){const el=document.querySelector({home:'#top',music:'#player',focus:'#focus'}[t]);el&&el.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}else scrollTo(0,0);miniUI()}
 $('#dock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tab)setTab(b.dataset.tab);else if(b.id==='dock-ai')$('#toggle-ai-btn').click();else if(b.id==='dock-cfg')openCfg()});
-mini.addEventListener('click',e=>{if(e.target.closest('#mini-p')){toggle();return}setTab('music')});
+mini.addEventListener('click',e=>{if(Date.now()-swAt<400)return;if(e.target.closest('#mini-p')){toggle();return}setTab('music')});
+/* swipe left/right on the mini bar and on full-screen lyrics = next / previous song */
+let swAt=0;
+function swipeNav(el,ok){let x0,y0,t0,on=0;el.addEventListener('touchstart',e=>{on=e.touches.length===1&&(!ok||ok(e));if(!on)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
+ el.addEventListener('touchend',e=>{if(!on)return;on=0;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Date.now()-t0>800||Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.8)return;swAt=Date.now();
+  if(dx>0)next(false);else{const P=pool(),k=P.indexOf(cur);loadTrack(P[(k-1+P.length)%P.length],true)}
+  if(!RM)try{el.animate([{transform:`translateX(${dx>0?-36:36}px)`,opacity:.45},{transform:'none',opacity:1}],{duration:280,easing:'cubic-bezier(.2,.9,.3,1)'})}catch(_){}},{passive:true})}
+swipeNav(mini,e=>!e.target.closest('#mini-p'));
+swipeNav($('#lyrics-box'),e=>document.body.classList.contains('lyrfull')&&!e.target.closest('button,input,textarea'));
 ['play','pause','loadedmetadata'].forEach(ev=>A.addEventListener(ev,miniUI));
 $('#x-pl').onclick=()=>$('#player').classList.toggle('pl-open');
 $('#lyr-full').onclick=()=>{lyNoAuto=true;document.body.classList.toggle('lyrfull')};
