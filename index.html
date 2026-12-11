@@ -24,7 +24,7 @@ main{max-width:1100px;margin:0 auto}
 
 /* backgrounds */
 #live-bg,#static-bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-5;background:var(--bg) center/cover no-repeat}
-#static-bg{display:none}
+#static-bg{display:none;background-image:url(car.jpg)}
 .bg-overlay{position:fixed;inset:0;z-index:-4;background:rgba(8,5,22,.58)}
 .blobs{position:fixed;inset:0;z-index:-3;overflow:hidden;pointer-events:none}
 .blobs i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(70px);opacity:.28;animation:float 18s ease-in-out infinite alternate;will-change:transform}
@@ -612,11 +612,25 @@ html[data-anim=zoom]:not(.rm) .modal.in .mbox>*,html[data-anim=zoom]:not(.rm) .s
 .launch .bd.big svg{width:34px;height:34px}
 .launch i{position:absolute;left:50%;font-style:normal;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#fff;font-size:.95rem;text-shadow:0 2px 10px rgba(0,0,0,.35);transform:translate(-50%,0)}
 html.launching .blobs,html.launching #fx{visibility:hidden}
+/* ---- layout tidy-up ---- */
+.chead h3{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto}
+.chead>.row,.chead>span.row{flex:0 0 auto;flex-wrap:nowrap;gap:5px}
+#player .chead .sm{padding:5px 8px}
+#player .chead h3,#lyrics-box .chead h3{font-size:.8rem;letter-spacing:.04em}
+#pm-btns .sm,#focus .row .sm{white-space:nowrap}
+#pm-modes{flex-wrap:nowrap;gap:5px}#pm-modes .sm{padding:5px 9px;font-size:.68rem;white-space:nowrap}
+#pm-ext{flex-wrap:nowrap;gap:5px}#pm-ext small{display:none}#pm-ext .sm{padding:5px 9px}#pm-xin{width:60px;min-width:0}
+@media(min-width:900px){
+ .cols{align-items:stretch}
+ #lyrics-box,#focus{display:flex;flex-direction:column}
+ #lyrics-box #lyrics-text{flex:1;height:auto;min-height:340px}
+ #focus{gap:14px;justify-content:center}#focus .chead{margin-bottom:0}
+}
 </style>
 </head>
 <body>
 
-<video id="live-bg" src="car.mp4" autoplay loop muted playsinline></video>
+<video id="live-bg" src="car.mp4" poster="car.jpg" autoplay loop muted playsinline></video>
 <div id="static-bg"></div>
 <div id="bg-grad" aria-hidden="true"><i></i></div>
 <div class="bg-overlay"></div>
@@ -1337,7 +1351,8 @@ $('#psb').onclick=()=>{sync();openM('ps-modal')};
 (()=>{
 const LV=['quality','balanced','fast'],PFS=[{n:64,half:0,tr:40,v:1,vid:1},{n:26,half:1,tr:70,v:2,vid:1},{n:0,half:1,tr:110,v:3,vid:0}];
 const DESC={auto:'Tests this device at start, and lowers the level by itself if it stutters.',quality:'Everything on: video, particles, full glass blur.',balanced:'Fewer particles, blur only on bars and windows. Same animations.',fast:'Still background, no blur or particles. Same animations, much smoother.'};
-let mode=get('perf')||'auto',lvl=0,drop=0,bench=LS('bench',null),benching=0;drop=Math.min(2,+get('kemo_drop')||0);
+if(!get('kemo_pm2')){set('kemo_pm2','1');set('perf','balanced');set('kemo_drop','0')}
+let mode=get('perf')||'balanced',lvl=0,drop=0,bench=LS('bench',null),benching=0;drop=Math.min(2,+get('kemo_drop')||0);
 const heur=()=>((navigator.hardwareConcurrency||4)<=4||(navigator.deviceMemory||8)<=4||!FINE)?1:0;
 const eff=()=>mode==='auto'?(bench?(bench.score>=(FINE?6000:7000)?0:bench.score>=(FINE?3000:2600)?1:2):heur()):LV.indexOf(mode);
 function apply(){lvl=Math.min(2,eff()+(mode==='auto'?drop:0));Object.assign(PF,PFS[lvl]);root.dataset.perf=LV[lvl];window.rsP&&rsP();if(typeof CFG!=='undefined')bgApply();$$('#pm button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));$('#pmd').textContent=DESC[mode]+' Now using: '+LV[lvl]+'.'}
