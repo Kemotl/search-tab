@@ -650,6 +650,10 @@ html.liquid[data-perf=fast] .dock.glass::before{display:none}
 html.liquid #dk-pill{z-index:2;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.4);box-shadow:inset 1px 1px 1px rgba(255,255,255,.7),inset -1px -1px 2px rgba(255,255,255,.3),0 4px 14px rgba(0,0,0,.25);backdrop-filter:saturate(140%) brightness(1.05);}
 html.liquid .dock.press #dk-pill{backdrop-filter:url(#lgl2) saturate(150%) brightness(1.08)}
 html.liquid[data-perf=fast] #dk-pill{backdrop-filter:none;background:rgba(255,255,255,.18)}
+#admin-modal .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#admin-modal .tabs button{padding:8px 1px;font-size:.56rem;white-space:nowrap}
+#as-box summary{cursor:pointer;list-style:none;padding:2px 0}#as-box[open] summary{margin-bottom:8px}
+#as-box{display:flex;flex-direction:column}
 </style>
 </head>
 <body>
@@ -810,7 +814,7 @@ html.liquid[data-perf=fast] #dk-pill{backdrop-filter:none;background:rgba(255,25
 <div class="modal" id="admin-modal" hidden><div class="mbox glass">
   <div class="mh"><span>👑 KEMO ADMIN HUB</span><button class="x" data-close="admin-modal">✕</button></div>
   <div class="tabs">
-    <button class="on" data-tab="tab-trans">🌐 TRANSLATE</button><button data-tab="tab-themes">🎨 THEMES</button><button data-tab="tab-vault">🔐 VAULT</button><button data-tab="tab-studio">🎵 STUDIO</button><button data-tab="tab-ideas">💡 IDEAS</button>
+    <button class="on" data-tab="tab-trans">🌐 TRANSLATE</button><button data-tab="tab-themes">🛠 MORE</button><button data-tab="tab-vault">🔐 VAULT</button><button data-tab="tab-studio">🎵 STUDIO</button>
   </div>
   <div id="tab-trans" class="sec active">
     <div class="row" style="flex-wrap:nowrap"><select id="trans-dir" style="flex:1"><option value="en|ar">EN ➔ AR</option><option value="ar|en">AR ➔ EN</option></select><button id="trans-btn" class="main">GO</button><button id="franco-btn" style="background:#ff9800;color:#000">FRANCO</button></div>
@@ -819,14 +823,6 @@ html.liquid[data-perf=fast] #dk-pill{backdrop-filter:none;background:rgba(255,25
     <div class="row"><button class="sm" id="trans-copy">📋 Copy</button><button class="sm" id="trans-say">🔊 Speak</button></div>
   </div>
   <div id="tab-themes" class="sec">
-    <div class="grid2" id="theme-grid">
-      <button data-theme="purple" style="background:#8d76ff;color:#fff">💜 PURPLE</button>
-      <button data-theme="blue" style="background:#00e5ff;color:#000">⚡ BLUE</button>
-      <button data-theme="red" style="background:#ff0040;color:#fff">🚨 RED</button>
-      <button data-theme="green" style="background:#00ff41;color:#000">💻 GREEN</button>
-      <button data-theme="gold" style="background:#ffd700;color:#000">👑 GOLD</button>
-      <button data-theme="pink" style="background:#ff5c9d;color:#fff">🌸 PINK</button>
-    </div>
     <div class="row" style="flex-wrap:nowrap">
       <button id="hack-btn" style="flex:1;background:#00ff41;color:#000">💻 PRANK</button>
       <button id="vip-btn" style="flex:1;background:#00e5ff;color:#000">🪪 VIP ID</button>
@@ -836,23 +832,16 @@ html.liquid[data-perf=fast] #dk-pill{backdrop-filter:none;background:rgba(255,25
     <button id="activate-stealth-btn" class="red">🥷 STEALTH MODE</button>
     <button id="logout-admin-btn">🔒 LOCK ADMIN</button>
   </div>
-  <div id="tab-ideas" class="sec">
-    <textarea id="id-in" rows="2" placeholder="اكتب الفكرة…" dir="auto"></textarea>
-    <div class="row" style="flex-wrap:nowrap"><button id="id-add" class="main" style="flex:1">➕ حفظ</button><button id="id-mic" style="flex:1">🎤 Dictate</button><select id="id-vl" aria-label="Voice language" style="width:auto;flex:none"><option value="ar-EG">AR</option><option value="en-US">EN</option></select></div>
-    <small class="mute" id="id-st" dir="auto"></small>
-    <div id="id-list"></div>
-    <button id="id-copy" class="gold">📋 انسخ الأفكار لـ Claude</button>
-  </div>
   <div id="tab-vault" class="sec"><textarea id="admin-vault-text" rows="7" placeholder="Secret passwords… (saved in this browser only)"></textarea></div>
   <div id="tab-studio" class="sec">
     <select id="studio-track-select" aria-label="Track"></select>
     <div class="row" style="flex-wrap:nowrap"><input id="st-title" placeholder="Song name" aria-label="Song name" style="flex:2"><input id="st-artist" placeholder="Artist" aria-label="Artist" style="flex:1.4"><button id="st-name-save" class="main" style="flex:.8">Save name</button></div>
     <div class="row" style="flex-wrap:nowrap"><input id="st-note" placeholder="Note (shown under the artist)" aria-label="Note" dir="auto" style="flex:1"></div>
-    <div class="tapbox"><b>➕ Add song</b>
+    <details class="tapbox" id="as-box"><summary><b>➕ Add song</b></summary>
     <input type="file" id="as-file" accept="audio/*,.mp3" aria-label="MP3 file">
-    <div class="row" style="flex-wrap:nowrap"><input id="as-title" placeholder="Song name (from file name)" aria-label="Song name" dir="auto" style="flex:2"><input id="as-artist" list="as-artists" placeholder="Artist" aria-label="Artist" style="flex:1.4"><datalist id="as-artists"></datalist></div>
+    <div class="row" style="flex-wrap:nowrap"><input id="as-title" placeholder="Song name" aria-label="Song name" dir="auto" style="flex:2"><input id="as-artist" list="as-artists" placeholder="Artist" aria-label="Artist" style="flex:1.4"><datalist id="as-artists"></datalist></div>
     <div class="row" style="flex-wrap:nowrap"><button id="as-go" class="main" style="flex:1">⬆ Upload and add</button><button id="as-art" style="flex:1">+ New artist</button></div>
-    <small class="mute" id="as-st"></small></div>
+    <small class="mute" id="as-st"></small></details>
     <textarea id="studio-lyrics-input" rows="5" placeholder="Edit lyrics…" dir="auto"></textarea>
     <div class="row" style="flex-wrap:nowrap"><button id="studio-save-btn" class="main" style="flex:1">💾 SAVE LOCAL</button><button id="studio-copy-code-btn" class="gold" style="flex:1">📋 COPY CODE</button><button id="studio-reset-btn" style="flex:1">↺ RESET</button></div>
     <div class="tapbox"><b>🌍 UNIVERSAL (all devices)</b>
@@ -1017,7 +1006,7 @@ function applyTheme(a,a2,pop){const s=root.style;s.setProperty('--a',a);s.setPro
 let pcol='#8d76ff';
 function setTheme(name){const t=THEMES[name];if(!t)return;applyTheme(...t);set('kemo_saved_theme',JSON.stringify({name}))}
 (()=>{const s=LS('kemo_saved_theme',null);if(!s)return;if(s.name&&THEMES[s.name])applyTheme(...THEMES[s.name]);else if(s.primary)applyTheme(s.primary,s.secondary||s.primary,'#c9f73a')})();
-$('#theme-grid').onclick=e=>{const b=e.target.closest('[data-theme]');if(b){setTheme(b.dataset.theme);toast('🎨 '+b.textContent.trim())}};
+($('#theme-grid')||{}).onclick=e=>{const b=e.target.closest('[data-theme]');if(b){setTheme(b.dataset.theme);toast('🎨 '+b.textContent.trim())}};
 
 /* ============ 2. LETTERS, LOADER, REVEAL, TILT ============ */
 function split(el){if(el.dataset.s)return;el.dataset.s=1;el.setAttribute('aria-label',el.textContent);let i=0;const t=el.textContent;el.textContent='';[...t].forEach(c=>{const s=document.createElement('span');s.className='ch';s.setAttribute('aria-hidden','true');s.textContent=c;s.style.setProperty('--i',i++);el.append(s)})}
@@ -1706,15 +1695,9 @@ function voiceBind(){const sel=$('#nt-vl');sel.value=get('kemo_voice_lang')||'ar
  $('#nt-rd').onclick=()=>{try{if(speechSynthesis.speaking){speechSynthesis.cancel();return}const t=$('#nt'),tx=(t.selectionEnd>t.selectionStart?t.value.slice(t.selectionStart,t.selectionEnd):t.value).trim();if(!tx){toast('Nothing to read');return}const u=new SpeechSynthesisUtterance(tx);u.lang=sel.value;speechSynthesis.speak(u)}catch(e){toast('Read aloud not supported here')}}}
 
 
-/* ============ ADMIN IDEAS ============ */
-(()=>{const get_=()=>LS('kemo_ideas',[]),put=a=>{set('kemo_ideas',JSON.stringify(a));draw()};
- function add(t){t=(t||'').trim();if(!t)return;put([{id:Date.now()+Math.random(),t,d:0,at:new Date().toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})},...get_()]);$('#id-st').textContent='✓ اتحفظت'}
- function draw(){const L=$('#id-list');L.textContent='';get_().forEach(x=>{const d=el('div','idea'+(x.d?' done':'')),s=el('span'),m=el('small'),ok=el('button','sm'),rm=el('button','sm');s.dir='auto';s.textContent=x.t;m.textContent=x.at;s.append(m);ok.textContent=x.d?'↩':'✓';rm.textContent='✕';ok.onclick=()=>put(get_().map(y=>y.id===x.id?{...y,d:y.d?0:1}:y));rm.onclick=()=>{d.classList.add('bye');setTimeout(()=>put(get_().filter(y=>y.id!==x.id)),canMove()?280:0)};d.append(s,ok,rm);L.append(d)})}
- const inp=$('#id-in');inp.value=get('kemo_idea_draft')||'';inp.oninput=()=>set('kemo_idea_draft',inp.value);
- $('#id-add').onclick=()=>{if(!inp.value.trim())return;add(inp.value);inp.value='';set('kemo_idea_draft','')};
- $('#id-mic').onclick=()=>{if(!vRec)vT={mic:'#id-mic',st:'#id-st',lang:'#id-vl',add};voiceToggle()};
- $('#id-copy').onclick=async()=>{const a=get_().filter(x=>!x.d);if(!a.length){toast('مفيش أفكار مفتوحة');return}try{await navigator.clipboard.writeText('عايزك تعمل الحاجات دي في موقع kemo-search:\n'+a.slice().reverse().map((x,i)=>(i+1)+'. '+x.t).join('\n'));toast('📋 اتنسخت')}catch(e){toast('Copy blocked by browser')}};
- closers['admin-modal']=()=>{if(vT)voiceCancel()};draw()})();
+/* ideas moved into Notes (Tools) */
+(()=>{if(!get('kemo_ideas_mig')){const a=LS('kemo_ideas',[]).filter(x=>x&&x.t&&!x.d).reverse();if(a.length){const cur=get('kemo_notes')||'';set('kemo_notes',cur+(cur?'\n\n':'')+a.map(x=>'• '+x.t).join('\n'))}set('kemo_ideas_mig','1')}
+ closers['admin-modal']=()=>{if(vT)voiceCancel()}})();
 
 
 /* ============ MOTION ============ */
