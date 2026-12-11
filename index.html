@@ -1454,10 +1454,18 @@ $('#dock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 mini.addEventListener('click',e=>{if(Date.now()-swAt<400)return;if(e.target.closest('#mini-p')){toggle();return}setTab('music')});
 /* swipe left/right on the mini bar and on full-screen lyrics = next / previous song */
 let swAt=0;
-function swipeNav(el,ok){let x0,y0,t0,on=0;el.addEventListener('touchstart',e=>{on=e.touches.length===1&&(!ok||ok(e));if(!on)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
- el.addEventListener('touchend',e=>{if(!on)return;on=0;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Date.now()-t0>800||Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.8)return;swAt=Date.now();
-  if(dx>0)next(false);else{const P=pool(),k=P.indexOf(cur);loadTrack(P[(k-1+P.length)%P.length],true)}
-  if(!RM)try{el.animate([{transform:`translateX(${dx>0?-36:36}px)`,opacity:.45},{transform:'none',opacity:1}],{duration:280,easing:'cubic-bezier(.2,.9,.3,1)'})}catch(_){}},{passive:true})}
+function swipeNav(el,ok){let x0,y0,t0,on=0,lock=0,dx=0;const go=d=>{if(d>0)next(false);else{const P=pool(),k=P.indexOf(cur);loadTrack(P[(k-1+P.length)%P.length],true)}};
+ const tr=(t,o)=>{el.style.transition=t;if(o)o()};
+ el.addEventListener('touchstart',e=>{on=e.touches.length===1&&(!ok||ok(e));lock=0;dx=0;if(!on)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();el.style.transition='none'},{passive:true});
+ el.addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0];dx=t.clientX-x0;const dy=t.clientY-y0;
+  if(!lock){if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.5)lock=1;else if(Math.abs(dy)>12){on=0;return}}
+  if(lock){if(e.cancelable)e.preventDefault();el.style.translate=dx*.85+'px 0';el.style.opacity=1-Math.min(.5,Math.abs(dx)/500)}},{passive:false});
+ const end=()=>{if(!on||!lock){on=0;return}on=0;swAt=Date.now();const W=el.offsetWidth,v=Math.abs(dx)/Math.max(1,Date.now()-t0),sg=dx>0?1:-1,commit=Math.abs(dx)>W*.28||(v>.5&&Math.abs(dx)>40);
+  if(!commit){el.style.transition='translate .32s cubic-bezier(.3,1.5,.5,1),opacity .3s';el.style.translate='0 0';el.style.opacity='';setTimeout(()=>{el.style.transition='';el.style.translate=''},340);return}
+  if(RM){go(sg);el.style.transition='';el.style.translate='';el.style.opacity='';return}
+  el.style.transition='translate .16s ease-in,opacity .16s';el.style.translate=sg*W*1.05+'px 0';el.style.opacity='0';
+  setTimeout(()=>{go(sg);el.style.transition='none';el.style.translate=-sg*W*.5+'px 0';requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transition='translate .3s cubic-bezier(.2,.9,.3,1),opacity .3s';el.style.translate='0 0';el.style.opacity='';setTimeout(()=>{el.style.transition='';el.style.translate=''},320)}))},160)};
+ el.addEventListener('touchend',end,{passive:true});el.addEventListener('touchcancel',end,{passive:true})}
 swipeNav(mini,e=>!e.target.closest('#mini-p'));
 swipeNav($('#lyrics-box'),e=>document.body.classList.contains('lyrfull')&&!e.target.closest('button,input,textarea'));
 ['play','pause','loadedmetadata'].forEach(ev=>A.addEventListener(ev,miniUI));
