@@ -665,6 +665,27 @@ html.liquid[data-perf=balanced] .mini.glass{-webkit-backdrop-filter:blur(8px) sa
 html.liquid[data-perf=balanced] #dk-pill{-webkit-backdrop-filter:saturate(130%);backdrop-filter:saturate(130%)}
 html.liquid[data-perf=balanced] .dock.press #dk-pill{backdrop-filter:url(#lgl2) saturate(130%)}
 html[data-perf=balanced] .sbox,html[data-perf=balanced] nav.top{box-shadow:0 6px 18px rgba(0,0,0,.25)}
+
+/* artist picker (mobile) */
+#x-pick,#x-back{display:none}
+@media(max-width:760px){
+#player.picking .plw>:not(#x-pick){display:none}
+#player.picking #x-pick{display:flex;flex-direction:column;gap:10px;min-height:0;flex:1}
+#x-back{display:inline-flex}
+.pk-h{font-size:1.05rem;font-weight:700;text-align:center;padding:6px 8px 2px;color:#fff;letter-spacing:.2px}
+#x-pk-list{display:flex;flex-direction:column;gap:9px;overflow-y:auto;max-height:min(58dvh,460px);padding:4px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+body:not(.scrollmode)[data-tab=music] #x-pk-list{max-height:none;flex:1}
+.pk{display:flex;align-items:center;gap:12px;width:100%;height:auto!important;min-height:60px!important;flex:none;text-transform:none!important;letter-spacing:0!important;font:inherit;line-height:1.25;overflow:visible;text-align:start;padding:12px 14px;border-radius:20px;color:#fff;cursor:pointer;background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),inset 0 -1px 2px rgba(0,0,0,.25),0 8px 24px rgba(0,0,0,.28);transition:transform .2s cubic-bezier(.3,2,.5,1)}
+.pk:active{transform:scale(.97)}
+.pk.on{border-color:rgba(255,255,255,.5);background:linear-gradient(135deg,rgba(255,255,255,.3),rgba(255,255,255,.1))}
+.pk .pkav{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:1.05rem;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.55),rgba(255,255,255,.12));border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 1px rgba(255,255,255,.6)}
+.pk .nm{text-transform:none;letter-spacing:0;flex:1;min-width:0;font-size:.95rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk .nm small{display:block;font-weight:400;font-size:.7rem;opacity:.6;margin-top:2px}
+.pk .go{flex:none;opacity:.55;font-size:1.2rem}
+html:not(.rm) #player.picking .pk{animation:up .4s cubic-bezier(.2,1.2,.4,1) both}
+html[data-perf=fast] .pk{background:rgba(48,40,96,.9);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+#player,.plw{min-width:0;max-width:100%}#x-art{min-width:0;max-width:100%}
 </style>
 </head>
 <body>
@@ -750,9 +771,9 @@ html[data-perf=balanced] .sbox,html[data-perf=balanced] nav.top{box-shadow:0 6px
         <button id="x-next" aria-label="Next"></button>
         <span class="vol">🔊<input type="range" id="x-vol" min="0" max="1" step="0.01" value="1" aria-label="Volume"></span>
       </div>
-      <div class="plw"><input type="text" id="x-find" placeholder="Search tracks…" aria-label="Search tracks">
+      <div class="plw"><div id="x-pick"><div class="pk-h">🎧 What do you want to listen to today?</div><div id="x-pk-list"></div></div><input type="text" id="x-find" placeholder="Search tracks…" aria-label="Search tracks">
       <div class="chips" style="justify-content:flex-start;margin-top:8px;flex-wrap:nowrap;overflow-x:auto" id="x-art"></div>
-      <div class="chips" style="justify-content:flex-start;margin-top:8px" id="x-filter"><button class="sm on" data-pl="all">All</button><button class="sm" data-pl="fav">♥ Favorites</button></div>
+      <div class="chips" style="justify-content:flex-start;margin-top:8px" id="x-filter"><button class="sm" id="x-back">‹ Artists</button><button class="sm on" data-pl="all">All</button><button class="sm" data-pl="fav">♥ Favorites</button></div>
       <div id="x-list"></div></div>
       <audio id="x-audio" preload="metadata"></audio>
     </section>
@@ -1481,6 +1502,13 @@ swipeNav(mini,e=>!e.target.closest('#mini-p'));
 swipeNav($('#lyrics-box'),e=>document.body.classList.contains('lyrfull')&&!e.target.closest('button,input,textarea'));
 ['play','pause','loadedmetadata'].forEach(ev=>A.addEventListener(ev,miniUI));
 $('#x-pl').onclick=()=>$('#player').classList.toggle('pl-open');
+function pickRender(){const B=$('#x-pk-list');if(!B)return;B.textContent='';const mk=(v,n,c,ini)=>{const b=document.createElement('button');b.className='pk'+(v===FA?' on':'');b.dataset.a=v;const a=document.createElement('span');a.className='pkav';a.textContent=ini;const m=document.createElement('span');m.className='nm';m.dir='auto';m.textContent=n;const sm=document.createElement('small');sm.textContent=c+(c===1?' song':' songs');m.append(sm);const g=document.createElement('span');g.className='go';g.textContent='›';b.append(a,m,g);B.append(b)};
+ mk('','All songs',TR.length,'♪');const cnt={};TR.forEach(t=>singers(t.artist).forEach(x=>cnt[x]=(cnt[x]||0)+1));allArtists().filter(x=>cnt[x]).forEach(x=>mk(x,x,cnt[x],x.trim().charAt(0).toUpperCase()))}
+function pickOpen(){if(innerWidth>760)return;pickRender();$('#player').classList.add('picking')}
+$('#x-pl').addEventListener('click',()=>{if($('#player').classList.contains('pl-open'))pickOpen();else $('#player').classList.remove('picking')});
+$('#x-pk-list').onclick=e=>{const b=e.target.closest('.pk');if(!b)return;FA=b.dataset.a;set('kemo_art',FA);artsRender();renderList();$('#player').classList.remove('picking');const p=$('#x-list .pi.active');if(p)$('#x-list').scrollTop=Math.max(0,p.offsetTop-60)};
+$('#x-back').onclick=pickOpen;
+
 $('#lyr-full').onclick=()=>{lyNoAuto=true;document.body.classList.toggle('lyrfull')};
 setTab('home');
 
