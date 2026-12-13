@@ -686,6 +686,23 @@ html:not(.rm) #player.picking .pk{animation:up .4s cubic-bezier(.2,1.2,.4,1) bot
 html[data-perf=fast] .pk{background:rgba(48,40,96,.9);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 #player,.plw{min-width:0;max-width:100%}#x-art{min-width:0;max-width:100%}
+
+/* desktop artist bar */
+#artbar{display:none}
+@media(min-width:761px){
+#artbar{display:block;margin-top:24px;padding:16px 20px}
+#artbar .pk-h{margin-bottom:12px;font-size:1.05rem}
+#ab-list{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.ab{display:inline-flex;align-items:center;gap:9px;height:auto!important;min-height:0!important;padding:6px 16px 6px 6px;border-radius:999px;color:#fff;cursor:pointer;text-transform:none!important;letter-spacing:0!important;font:inherit;font-size:.88rem;font-weight:600;background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),inset 0 -1px 2px rgba(0,0,0,.25),0 6px 18px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.3,2.2,.5,1),box-shadow .25s,background .25s}
+.ab:hover{transform:translateY(-4px) scale(1.06);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -1px 2px rgba(0,0,0,.2),0 14px 28px rgba(0,0,0,.35),0 0 22px color-mix(in srgb,var(--a) 55%,transparent)}
+.ab:active{transform:scale(.96)}
+.ab.on{background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.12));border-color:rgba(255,255,255,.6)}
+.ab .pkav{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.85rem;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.55),rgba(255,255,255,.12));border:1px solid rgba(255,255,255,.35)}
+.ab small{opacity:.6;font-weight:400;font-size:.72rem}
+#x-art{display:none}
+html:not(.rm) .ab{animation:up .45s cubic-bezier(.2,1.2,.4,1) both}
+html[data-perf=fast] .ab{background:rgba(48,40,96,.9);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
 </style>
 </head>
 <body>
@@ -740,6 +757,7 @@ html[data-perf=fast] .pk{background:rgba(48,40,96,.9);-webkit-backdrop-filter:no
     <div class="ql" id="ql"></div>
   </section>
 
+  <section class="card glass" id="artbar"><div class="pk-h">🎧 What do you want to listen to today?</div><div id="ab-list"></div></section>
   <div class="cols">
     <section class="card glass" id="yt-box" hidden>
       <div id="yt-bg"></div>
@@ -1136,7 +1154,7 @@ const pool=()=>{const p=TR.map((t,i)=>i).filter(i=>inArt(TR[i]));return p.length
 function noteUI(t){const e=$('#x-note');if(!e)return;e.textContent=t&&t.note||'';e.hidden=!(t&&t.note)}
 function allArtists(){const c={};TR.forEach(t=>singers(t.artist).forEach(x=>c[x]=(c[x]||0)+1));((typeof PUB!=='undefined'&&PUB.artists)||[]).forEach(x=>{if(!(x in c))c[x]=0});return Object.keys(c).sort((a,b)=>c[b]-c[a])}
 function artsRender(){const B=$('#x-art');if(!B)return;B.textContent='';const L=allArtists();if(FA&&!L.includes(FA))FA='';[['','All'],...L.map(x=>[x,x])].forEach(([v,n])=>{const b=document.createElement('button');b.className='sm'+(v===FA?' on':'');b.textContent=n;b.dataset.a=v;B.append(b)});const dl=$('#as-artists');if(dl){dl.textContent='';L.forEach(x=>{const o=document.createElement('option');o.value=x;dl.append(o)})}}
-function renderList(){const L=$('#x-list');L.innerHTML='';TR.forEach((t,i)=>{if(!inArt(t))return;if(flt==='fav'&&!favs.has(t.id))return;if(q&&!(t.title+' '+t.artist).toLowerCase().includes(q))return;const d=document.createElement('div');d.className='pi'+(i===cur?' active':'');d.dataset.i=i;const n=document.createElement('span');n.className='t';n.textContent=`${i+1}. ${t.title}`;const a=document.createElement('small');a.textContent=t.artist;const h=document.createElement('button');h.className='h';h.textContent=favs.has(t.id)?'♥':'♡';h.setAttribute('aria-label','Favorite');h.onclick=e=>{e.stopPropagation();toggleFav(t.id)};d.append(n,a,h);d.onclick=()=>loadTrack(i,true);L.append(d)});if(!L.children.length){const p=document.createElement('div');p.className='sys';p.style.padding='14px';p.textContent=flt==='fav'?'No favorites yet. Tap ♡ on a track.':'No tracks found.';L.append(p)}}
+function renderList(){const L=$('#x-list');L.innerHTML='';let N=0;TR.forEach((t,i)=>{if(!inArt(t))return;if(flt==='fav'&&!favs.has(t.id))return;if(q&&!(t.title+' '+t.artist).toLowerCase().includes(q))return;const d=document.createElement('div');d.className='pi'+(i===cur?' active':'');d.dataset.i=i;const n=document.createElement('span');n.className='t';n.textContent=`${++N}. ${t.title}`;const a=document.createElement('small');a.textContent=t.artist;const h=document.createElement('button');h.className='h';h.textContent=favs.has(t.id)?'♥':'♡';h.setAttribute('aria-label','Favorite');h.onclick=e=>{e.stopPropagation();toggleFav(t.id)};d.append(n,a,h);d.onclick=()=>loadTrack(i,true);L.append(d)});if(!L.children.length){const p=document.createElement('div');p.className='sys';p.style.padding='14px';p.textContent=flt==='fav'?'No favorites yet. Tap ♡ on a track.':'No tracks found.';L.append(p)}}
 function toggleFav(id){favs.has(id)?favs.delete(id):favs.add(id);set('kemo_favs',JSON.stringify([...favs]));renderList();favUI()}
 const favUI=()=>$('#x-fav').innerHTML=TR[cur]&&favs.has(TR[cur].id)?IC.heartF:IC.heart;
 $('#x-fav').onclick=()=>TR[cur]&&toggleFav(TR[cur].id);
@@ -1508,6 +1526,12 @@ function pickOpen(){if(innerWidth>760)return;pickRender();$('#player').classList
 $('#x-pl').addEventListener('click',()=>{if($('#player').classList.contains('pl-open'))pickOpen();else $('#player').classList.remove('picking')});
 $('#x-pk-list').onclick=e=>{const b=e.target.closest('.pk');if(!b)return;FA=b.dataset.a;set('kemo_art',FA);artsRender();renderList();$('#player').classList.remove('picking');const p=$('#x-list .pi.active');if(p)$('#x-list').scrollTop=Math.max(0,p.offsetTop-60)};
 $('#x-back').onclick=pickOpen;
+function barRender(){const B=$('#ab-list');if(!B)return;B.textContent='';const cnt={};TR.forEach(t=>singers(t.artist).forEach(x=>cnt[x]=(cnt[x]||0)+1));const mk=(v,n,c,ini)=>{const b=document.createElement('button');b.className='ab'+(v===FA?' on':'');b.dataset.a=v;const a=document.createElement('span');a.className='pkav';a.textContent=ini;const m=document.createElement('span');m.dir='auto';m.textContent=n;const sm=document.createElement('small');sm.textContent=c;b.append(a,m,sm);B.append(b)};
+ mk('','All songs',TR.length,'♪');allArtists().filter(x=>cnt[x]).forEach(x=>mk(x,x,cnt[x],x.trim().charAt(0).toUpperCase()))}
+{const _ar=artsRender;artsRender=function(){_ar();barRender()}}
+$('#ab-list').onclick=e=>{const b=e.target.closest('.ab');if(!b)return;FA=b.dataset.a;set('kemo_art',FA);artsRender();renderList();const p=$('#x-list .pi.active');if(p)$('#x-list').scrollTop=Math.max(0,p.offsetTop-60)};
+barRender();
+
 
 $('#lyr-full').onclick=()=>{lyNoAuto=true;document.body.classList.toggle('lyrfull')};
 setTab('home');
