@@ -803,7 +803,7 @@ html[data-perf=fast] .ab{background:rgba(48,40,96,.9);-webkit-backdrop-filter:no
       <div class="chead"><img id="lyr-art" alt="" hidden><h3 id="lyrics-title">LYRICS</h3><span class="row"><button class="sm" id="lyr-edit" title="Edit lyric timing" aria-label="Edit lyric timing">✎</button><button class="sm" id="lyr-full" title="Full-screen lyrics" aria-label="Full-screen lyrics">⤢</button><button class="sm" id="ls-m">A−</button><button class="sm" id="ls-p">A+</button></span></div>
       <div class="row" id="sync-row" hidden style="justify-content:center;margin-bottom:6px"><button class="sm" id="off-m" aria-label="Lyrics earlier">« −0.2s</button><span class="mute" style="font-size:.7rem;text-align:center"><span id="sync-tag"></span> <span id="off-v">0.0s</span></span><button class="sm" id="off-p" aria-label="Lyrics later">+0.2s »</button></div>
       <div id="lyrics-text" dir="auto">Select a track...</div>
-      <div id="ln-tools"><span id="ln-info" dir="ltr"></span><div class="row"><button class="sm" data-d="-.5">−.5</button><button class="sm" data-d="-.1">−.1</button><button class="sm gold" id="ln-now" title="Set this line to the current playback time">⌖ Now</button><button class="sm" data-d=".1">+.1</button><button class="sm" data-d=".5">+.5</button><button class="sm" id="ln-play">▶</button><button class="sm" id="ln-rip" title="Shift all following lines too">⇣ All after</button></div><small class="mute">Tap a line to select &amp; hear it. Late? press −. Or play until the singer starts the line, then ⌖ Now.</small></div>
+      <div id="ln-tools"><span id="ln-info" dir="ltr"></span><div class="row"><button class="sm" data-d="-.5">−.5</button><button class="sm" data-d="-.1">−.1</button><button class="sm gold" id="ln-now" title="Pin this line to the current playback time and stretch the lines between pins">📌 Pin now</button><button class="sm" data-d=".1">+.1</button><button class="sm" data-d=".5">+.5</button><button class="sm" id="ln-play">▶</button><button class="sm" id="ln-rip" title="Shift all following lines too">⇣ All after</button></div><small class="mute">Tap a line to select &amp; hear it. Late? press −. Drifting? Play, and when the singer starts a line (every ~8 lines), select it and press 📌 Pin now: lines between pins stretch to fit.</small></div>
       <div id="lf-ctl"><button id="lf-prev" aria-label="Previous"></button><button id="lf-play" aria-label="Play or pause"></button><button id="lf-next" aria-label="Next"></button><input type="range" id="lf-seek" min="0" max="1000" value="0" aria-label="Seek"></div>
     </section>
 
@@ -1192,11 +1192,18 @@ function lyCur(){return lySel>=0&&lySel<lines.length?lySel:Math.max(actI,0)}
 function lyInfo(){$('#ln-info').textContent=SY?('#'+(lyCur()+1)+' / '+lines.length+' · '+(SY.t[lyCur()]+SY.o).toFixed(2)+'s'):'no sync'}
 function lySelect(i){lySel=i;lineEls.forEach((e,k)=>e.classList.toggle('sel',k===i));lyInfo()}
 let RIP=get('kemo_rip')!=='0';
-function lyEditSet(i,v){if(!SY)return;const t=TR[cur],u=LS('kemo_sync',{}),arr=SY.t.slice(),lo=i>0?arr[i-1]+.02:0,hi=RIP?1e9:i<arr.length-1?arr[i+1]-.02:1e9,old=arr[i];arr[i]=+Math.min(hi,Math.max(lo,v-SY.o)).toFixed(2);if(RIP){const dl=arr[i]-old;for(let j=i+1;j<arr.length;j++)arr[j]=+Math.max(arr[j-1]+.02,arr[j]+dl).toFixed(2)}u[t.id]={t:arr,o:SY.o,auto:0};set('kemo_sync',JSON.stringify(u));SY.t=arr;SY.auto=0;$('#sync-tag').textContent='✓ synced';lyInfo()}
+function lyEditSet(i,v){if(!SY)return;const t=TR[cur],u=LS('kemo_sync',{}),arr=SY.t.slice(),lo=i>0?arr[i-1]+.02:0,hi=RIP?1e9:i<arr.length-1?arr[i+1]-.02:1e9,old=arr[i];arr[i]=+Math.min(hi,Math.max(lo,v-SY.o)).toFixed(2);if(RIP){const dl=arr[i]-old;for(let j=i+1;j<arr.length;j++)arr[j]=+Math.max(arr[j-1]+.02,arr[j]+dl).toFixed(2)}u[t.id]={t:arr,o:SY.o,auto:0,an:(u[t.id]&&u[t.id].an)||[]};set('kemo_sync',JSON.stringify(u));SY.t=arr;SY.auto=0;$('#sync-tag').textContent='✓ synced';lyInfo()}
 function lyHear(i){A.currentTime=Math.max(0,SY.t[i]+SY.o-.25);if(A.paused)doPlay()}
 $('#lyr-edit').onclick=()=>{if(!SY){toast('This track has no sync to edit yet');return}document.body.classList.toggle('lyedit');lySel=-1;lineEls.forEach(e=>e.classList.remove('sel'));lyInfo();requestAnimationFrame(()=>lyGo(true))};
 document.querySelectorAll('#ln-tools [data-d]').forEach(b=>b.onclick=()=>{if(!SY)return;const i=lyCur();lyEditSet(i,SY.t[i]+SY.o+ +b.dataset.d);lySelect(i);lyHear(i)});
-$('#ln-now').onclick=()=>{if(!SY)return;const i=lyCur();lyEditSet(i,A.currentTime-.12*A.playbackRate);lySelect(i)};
+function lyWarp(i,v){if(!SY)return;const t=TR[cur],u=LS('kemo_sync',{}),old=SY.t.slice(),arr=old.slice(),n=arr.length,nv=+Math.max(0,v-SY.o).toFixed(2),prevU=u[t.id]||{},an=(prevU.an||[]).filter(x=>x!==i&&x<n).sort((a,b)=>a-b),pv=an.filter(x=>x<i).pop(),nx=an.find(x=>x>i),a0=pv!==undefined?pv:0;
+ if(a0<i){const dn=old[i]-old[a0],dm=nv-arr[a0];for(let j=a0+1;j<i;j++)arr[j]=dn>0.01?+(arr[a0]+(old[j]-old[a0])*dm/dn).toFixed(2):arr[a0]+.05*(j-a0)}
+ arr[i]=nv;
+ if(nx!==undefined){const dn=old[nx]-old[i],dm=arr[nx]-nv;for(let j=i+1;j<nx;j++)arr[j]=dn>0.01?+(nv+(old[j]-old[i])*dm/dn).toFixed(2):nv+.05*(j-i)}
+ else{const dl=nv-old[i];for(let j=i+1;j<n;j++)arr[j]=+(old[j]+dl).toFixed(2)}
+ for(let j=1;j<n;j++)if(arr[j]<=arr[j-1])arr[j]=+(arr[j-1]+.05).toFixed(2);
+ an.push(i);an.sort((a,b)=>a-b);u[t.id]={t:arr,o:SY.o,auto:0,an};set('kemo_sync',JSON.stringify(u));SY.t=arr;SY.auto=0;$('#sync-tag').textContent='✓ synced';lyInfo()}
+$('#ln-now').onclick=()=>{if(!SY)return;const i=lyCur();lyWarp(i,A.currentTime-.12*A.playbackRate);lySelect(i)};
 $('#ln-play').onclick=()=>{if(SY)lyHear(lyCur())};
 const ripUI=()=>{const b=$('#ln-rip');b.classList.toggle('gold',RIP);b.textContent=RIP?'⇣ All after: ON':'⇣ All after: OFF'};ripUI();$('#ln-rip').onclick=()=>{RIP=!RIP;set('kemo_rip',RIP?'1':'0');ripUI()};
 setInterval(()=>{if(document.body.classList.contains('lyedit'))lyInfo()},400);
