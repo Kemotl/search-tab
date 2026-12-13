@@ -703,6 +703,9 @@ html[data-perf=fast] .pk{background:rgba(48,40,96,.9);-webkit-backdrop-filter:no
 html:not(.rm) .ab{animation:up .45s cubic-bezier(.2,1.2,.4,1) both}
 html[data-perf=fast] .ab{background:rgba(48,40,96,.9);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
+
+.pkav{overflow:hidden}.pkav img{width:100%;height:100%;object-fit:cover;display:block}.pkav.hasimg{background:none}
+#ap-box select,#ap-box input[type=file]{width:100%;margin:4px 0}
 </style>
 </head>
 <body>
@@ -892,6 +895,11 @@ html[data-perf=fast] .ab{background:rgba(48,40,96,.9);-webkit-backdrop-filter:no
     <div class="row" style="flex-wrap:nowrap"><input id="as-title" placeholder="Song name" aria-label="Song name" dir="auto" style="flex:2"><input id="as-artist" list="as-artists" placeholder="Artist" aria-label="Artist" style="flex:1.4"><datalist id="as-artists"></datalist></div>
     <div class="row" style="flex-wrap:nowrap"><button id="as-go" class="main" style="flex:1">⬆ Upload and add</button><button id="as-art" style="flex:1">+ New artist</button></div>
     <small class="mute" id="as-st"></small></details>
+    <details class="tapbox" id="ap-box"><summary><b>🖼 Artist photo</b></summary>
+    <select id="ap-sel" aria-label="Artist"></select>
+    <input type="file" id="ap-file" accept="image/*" aria-label="Artist photo">
+    <div class="row" style="flex-wrap:nowrap"><button id="ap-go" class="main" style="flex:1">⬆ Upload photo</button></div>
+    <small class="mute" id="ap-st"></small></details>
     <textarea id="studio-lyrics-input" rows="5" placeholder="Edit lyrics…" dir="auto"></textarea>
     <div class="row" style="flex-wrap:nowrap"><button id="studio-save-btn" class="main" style="flex:1">💾 SAVE LOCAL</button><button id="studio-copy-code-btn" class="gold" style="flex:1">📋 COPY CODE</button><button id="studio-reset-btn" style="flex:1">↺ RESET</button></div>
     <div class="tapbox"><b>🌍 UNIVERSAL (all devices)</b>
@@ -1023,7 +1031,7 @@ const CFG_DEF={ui:PH?.9:1,font:'def',blur:1,gl:1,rad:22,dim:.58,mw:1100,dens:'no
  ai:{sys:"You are an AI assistant in Kemo_otak's command center. Keep answers short.",mem:10,temp:.7,ctl:true,auto:false}};
 const isO=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const mg=(d,s)=>{const o={};for(const k in d)o[k]=isO(d[k])?mg(d[k],isO(s)?s[k]:undefined):d[k];if(isO(s))for(const k in s)if(!isO(d[k]))o[k]=s[k];return o};
-let PUB={lyrics:{},sync:{},titles:{},artists:[],tracks:[]};
+let PUB={lyrics:{},sync:{},titles:{},artists:[],tracks:[],pics:{}};
 const diff=(a,b)=>{const o={};for(const k in a){if(a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k])){const d=diff(a[k],(b&&b[k])||{});if(Object.keys(d).length)o[k]=d}else if(JSON.stringify(a[k])!==JSON.stringify(b?b[k]:undefined))o[k]=a[k]}return o};
 let PUBCFG=LS('kemo_pubcfg',{});if(!PUBCFG||typeof PUBCFG!=='object')PUBCFG={};
 const cfgBase=()=>mg(CFG_DEF,PUBCFG);
@@ -1149,11 +1157,16 @@ A.volume=+(get('kemo_vol')??1);$('#x-vol').value=A.volume;A.playbackRate=spd;$('
 const shufUI=()=>{$('#x-shuf').classList.toggle('on',shuffle)};const repUI=()=>{$('#x-rep').innerHTML=rep==='one'?IC.rep1:IC.rep;$('#x-rep').classList.toggle('on',rep!=='off')};shufUI();repUI();
 let FA=get('kemo_art')||'';
 const singers=a=>(a||'').split(/\s*(?:&|,|\(feat\.?|feat\.?|\))\s*/i).map(x=>x.trim()).filter(Boolean);
-const inArt=t=>!FA||singers(t.artist).some(x=>x.toLowerCase()===FA.toLowerCase());
+const TILE_ALIAS={'arsenik and abo el anwar':'Arsenik','ziad zaza and abo el anwar':'Abo el Anwar'},TILE_HIDE=['lil baba','ziad zaza'];
+const tilesOf=a=>{const k=(a||'').trim().toLowerCase();if(TILE_ALIAS[k])return[TILE_ALIAS[k]];return singers(a).filter(x=>!TILE_HIDE.includes(x.toLowerCase()))};
+const inArt=t=>!FA||tilesOf(t.artist).some(x=>x.toLowerCase()===FA.toLowerCase());
+function tileList(){const c={},nm={};TR.forEach(t=>tilesOf(t.artist).forEach(x=>{const k=x.toLowerCase();c[k]=(c[k]||0)+1;if(!nm[k])nm[k]=x}));return Object.keys(c).sort((a,b)=>c[b]-c[a]).map(k=>({name:nm[k],count:c[k]}))}
+const picOf=n=>{const P=(typeof PUB!=='undefined'&&PUB.pics)||{};const k=Object.keys(P).find(x=>x.toLowerCase()===n.toLowerCase());return k?P[k]:''};
+function avFill(el,name){const u=picOf(name);el.textContent='';if(u){const i=document.createElement('img');i.src=u;i.alt='';i.loading='lazy';i.onerror=()=>{i.remove();el.textContent=name.trim().charAt(0).toUpperCase()};el.append(i);el.classList.add('hasimg')}else{el.classList.remove('hasimg');el.textContent=name.trim().charAt(0).toUpperCase()}}
 const pool=()=>{const p=TR.map((t,i)=>i).filter(i=>inArt(TR[i]));return p.length?p:TR.map((t,i)=>i)};
 function noteUI(t){const e=$('#x-note');if(!e)return;e.textContent=t&&t.note||'';e.hidden=!(t&&t.note)}
 function allArtists(){const c={};TR.forEach(t=>singers(t.artist).forEach(x=>c[x]=(c[x]||0)+1));((typeof PUB!=='undefined'&&PUB.artists)||[]).forEach(x=>{if(!(x in c))c[x]=0});return Object.keys(c).sort((a,b)=>c[b]-c[a])}
-function artsRender(){const B=$('#x-art');if(!B)return;B.textContent='';const L=allArtists();if(FA&&!L.includes(FA))FA='';[['','All'],...L.map(x=>[x,x])].forEach(([v,n])=>{const b=document.createElement('button');b.className='sm'+(v===FA?' on':'');b.textContent=n;b.dataset.a=v;B.append(b)});const dl=$('#as-artists');if(dl){dl.textContent='';L.forEach(x=>{const o=document.createElement('option');o.value=x;dl.append(o)})}}
+function artsRender(){const B=$('#x-art');if(!B)return;B.textContent='';const L=allArtists();if(FA&&!L.concat(tileList().map(x=>x.name)).some(x=>x.toLowerCase()===FA.toLowerCase()))FA='';[['','All'],...L.map(x=>[x,x])].forEach(([v,n])=>{const b=document.createElement('button');b.className='sm'+(v===FA?' on':'');b.textContent=n;b.dataset.a=v;B.append(b)});const dl=$('#as-artists');if(dl){dl.textContent='';L.forEach(x=>{const o=document.createElement('option');o.value=x;dl.append(o)})}}
 function renderList(){const L=$('#x-list');L.innerHTML='';let N=0;TR.forEach((t,i)=>{if(!inArt(t))return;if(flt==='fav'&&!favs.has(t.id))return;if(q&&!(t.title+' '+t.artist).toLowerCase().includes(q))return;const d=document.createElement('div');d.className='pi'+(i===cur?' active':'');d.dataset.i=i;const n=document.createElement('span');n.className='t';n.textContent=`${++N}. ${t.title}`;const a=document.createElement('small');a.textContent=t.artist;const h=document.createElement('button');h.className='h';h.textContent=favs.has(t.id)?'♥':'♡';h.setAttribute('aria-label','Favorite');h.onclick=e=>{e.stopPropagation();toggleFav(t.id)};d.append(n,a,h);d.onclick=()=>loadTrack(i,true);L.append(d)});if(!L.children.length){const p=document.createElement('div');p.className='sys';p.style.padding='14px';p.textContent=flt==='fav'?'No favorites yet. Tap ♡ on a track.':'No tracks found.';L.append(p)}}
 function toggleFav(id){favs.has(id)?favs.delete(id):favs.add(id);set('kemo_favs',JSON.stringify([...favs]));renderList();favUI()}
 const favUI=()=>$('#x-fav').innerHTML=TR[cur]&&favs.has(TR[cur].id)?IC.heartF:IC.heart;
@@ -1520,17 +1533,30 @@ swipeNav(mini,e=>!e.target.closest('#mini-p'));
 swipeNav($('#lyrics-box'),e=>document.body.classList.contains('lyrfull')&&!e.target.closest('button,input,textarea'));
 ['play','pause','loadedmetadata'].forEach(ev=>A.addEventListener(ev,miniUI));
 $('#x-pl').onclick=()=>$('#player').classList.toggle('pl-open');
-function pickRender(){const B=$('#x-pk-list');if(!B)return;B.textContent='';const mk=(v,n,c,ini)=>{const b=document.createElement('button');b.className='pk'+(v===FA?' on':'');b.dataset.a=v;const a=document.createElement('span');a.className='pkav';a.textContent=ini;const m=document.createElement('span');m.className='nm';m.dir='auto';m.textContent=n;const sm=document.createElement('small');sm.textContent=c+(c===1?' song':' songs');m.append(sm);const g=document.createElement('span');g.className='go';g.textContent='›';b.append(a,m,g);B.append(b)};
- mk('','All songs',TR.length,'♪');const cnt={};TR.forEach(t=>singers(t.artist).forEach(x=>cnt[x]=(cnt[x]||0)+1));allArtists().filter(x=>cnt[x]).forEach(x=>mk(x,x,cnt[x],x.trim().charAt(0).toUpperCase()))}
+function pickRender(){const B=$('#x-pk-list');if(!B)return;B.textContent='';const mk=(v,n,c,ini)=>{const b=document.createElement('button');b.className='pk'+(v===FA?' on':'');b.dataset.a=v;const a=document.createElement('span');a.className='pkav';if(ini)a.textContent=ini;else avFill(a,v);const m=document.createElement('span');m.className='nm';m.dir='auto';m.textContent=n;const sm=document.createElement('small');sm.textContent=c+(c===1?' song':' songs');m.append(sm);const g=document.createElement('span');g.className='go';g.textContent='›';b.append(a,m,g);B.append(b)};
+ mk('','All songs',TR.length,'♪');tileList().forEach(x=>mk(x.name,x.name,x.count,''))}
 function pickOpen(){if(innerWidth>760)return;pickRender();$('#player').classList.add('picking')}
 $('#x-pl').addEventListener('click',()=>{if($('#player').classList.contains('pl-open'))pickOpen();else $('#player').classList.remove('picking')});
 $('#x-pk-list').onclick=e=>{const b=e.target.closest('.pk');if(!b)return;FA=b.dataset.a;set('kemo_art',FA);artsRender();renderList();$('#player').classList.remove('picking');const p=$('#x-list .pi.active');if(p)$('#x-list').scrollTop=Math.max(0,p.offsetTop-60)};
 $('#x-back').onclick=pickOpen;
-function barRender(){const B=$('#ab-list');if(!B)return;B.textContent='';const cnt={};TR.forEach(t=>singers(t.artist).forEach(x=>cnt[x]=(cnt[x]||0)+1));const mk=(v,n,c,ini)=>{const b=document.createElement('button');b.className='ab'+(v===FA?' on':'');b.dataset.a=v;const a=document.createElement('span');a.className='pkav';a.textContent=ini;const m=document.createElement('span');m.dir='auto';m.textContent=n;const sm=document.createElement('small');sm.textContent=c;b.append(a,m,sm);B.append(b)};
- mk('','All songs',TR.length,'♪');allArtists().filter(x=>cnt[x]).forEach(x=>mk(x,x,cnt[x],x.trim().charAt(0).toUpperCase()))}
-{const _ar=artsRender;artsRender=function(){_ar();barRender()}}
+function barRender(){const B=$('#ab-list');if(!B)return;B.textContent='';const mk=(v,n,c,ini)=>{const b=document.createElement('button');b.className='ab'+(v===FA?' on':'');b.dataset.a=v;const a=document.createElement('span');a.className='pkav';if(ini)a.textContent=ini;else avFill(a,v);const m=document.createElement('span');m.dir='auto';m.textContent=n;const sm=document.createElement('small');sm.textContent=c;b.append(a,m,sm);B.append(b)};
+ mk('','All songs',TR.length,'♪');tileList().forEach(x=>mk(x.name,x.name,x.count,''));const sel=$('#ap-sel');if(sel){const k=sel.value;sel.textContent='';tileList().forEach(x=>{const o=document.createElement('option');o.value=x.name;o.textContent=x.name;sel.append(o)});if(k)sel.value=k}}
+{const _ar=artsRender;artsRender=function(){_ar();if(FA&&!tileList().some(x=>x.name.toLowerCase()===FA.toLowerCase())){FA='';set('kemo_art','')}barRender()}}
 $('#ab-list').onclick=e=>{const b=e.target.closest('.ab');if(!b)return;FA=b.dataset.a;set('kemo_art',FA);artsRender();renderList();const p=$('#x-list .pi.active');if(p)$('#x-list').scrollTop=Math.max(0,p.offsetTop-60)};
 barRender();
+$('#ap-go').onclick=async()=>{const name=$('#ap-sel').value,f=$('#ap-file').files[0],st=$('#ap-st'),b=$('#ap-go');
+ if(!name){toast('Pick an artist');return}if(!f){toast('Choose a photo');return}if(!ghTok()){toast('Add your GitHub token first (GitHub setup).');return}
+ b.disabled=true;st.textContent='⏳ Uploading…';
+ try{const bm=await createImageBitmap(f),S=360,cv=document.createElement('canvas');cv.width=cv.height=S;const m=Math.min(bm.width,bm.height),cx=cv.getContext('2d');cx.drawImage(bm,(bm.width-m)/2,(bm.height-m)/2,m,m,0,0,S,S);
+  const blob=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.85)),b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>no(new Error('Cannot read image'));r.readAsDataURL(blob)});
+  const slug=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||('a'+tileList().findIndex(x=>x.name===name)),path='artists/'+slug+'.jpg';
+  let sha;const g=await gh('GET',null,path);if(g.status===200)sha=(await g.json()).sha;else if(g.status!==404)throw new Error(await ghMsg(g));
+  const p=await gh('PUT',{message:'Artist photo: '+name,content:b64,...(sha?{sha}:{})},path);if(!p.ok)throw new Error(await ghMsg(p));
+  const ver=path+'?v='+Date.now();await regEdit(d=>{d.pics[name]=ver},'Artist photo registry: '+name);
+  PUB.pics=PUB.pics||{};PUB.pics[name]=URL.createObjectURL(blob);barRender();pickRender();
+  st.textContent='✅ Photo set for '+name+'. Other devices get it in about a minute.';toast('✅ Photo saved');$('#ap-file').value=''}
+ catch(e){st.textContent='⚠️ '+(e.message||e)}b.disabled=false};
+
 
 
 $('#lyr-full').onclick=()=>{lyNoAuto=true;document.body.classList.toggle('lyrfull')};
@@ -1660,7 +1686,7 @@ $('#x-art').onclick=e=>{const b=e.target.closest('button');if(!b)return;FA=b.dat
 async function regEdit(fn,msg){if(!ghTok())throw new Error('Add your GitHub token first (GitHub setup).');
  for(let at=0;at<2;at++){let sha,data={v:1,lyrics:{},sync:{},titles:{}};const g=await gh('GET');
   if(g.status===200){const j=await g.json();sha=j.sha;try{data=JSON.parse(fromB64(j.content))}catch(e){}}else if(g.status!==404)throw new Error(await ghMsg(g));
-  data.lyrics=data.lyrics||{};data.sync=data.sync||{};data.titles=data.titles||{};data.tracks=data.tracks||[];data.artists=data.artists||[];fn(data);
+  data.lyrics=data.lyrics||{};data.sync=data.sync||{};data.titles=data.titles||{};data.tracks=data.tracks||[];data.artists=data.artists||[];data.pics=data.pics||{};fn(data);
   const p=await gh('PUT',{message:msg,content:toB64(JSON.stringify(data)),...(sha?{sha}:{})});if(p.ok)return;
   if(at===1||!(p.status===409||p.status===422))throw new Error(await ghMsg(p))}}
 const ghx=(method,path,body)=>fetch(`https://api.github.com/repos/${ghRepo()}/${path}`,{method,headers:{Authorization:'Bearer '+ghTok(),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(body?{'content-type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
@@ -1693,7 +1719,7 @@ $('#as-go').onclick=async()=>{const fs=[...$('#as-file').files],a=$('#as-artist'
  catch(e){st.textContent='⚠️ '+(e.message||e)}b.disabled=false};
 $('#as-art').onclick=async()=>{const a=(prompt('Artist name')||'').trim();if(!a)return;try{await regEdit(d=>{if(!d.artists.includes(a))d.artists.push(a)},'Add artist '+a);if(!PUB.artists.includes(a))PUB.artists.push(a);artsRender();$('#as-artist').value=a;toast('✅ Artist added')}catch(e){toast('⚠️ '+(e.message||e))}};
 $('#pub-all').onclick=()=>{const su=LS('kemo_sync',{});pubRun(TR.filter(t=>custom[t.id]!==undefined||su[t.id]||TT[t.id]).map(t=>t.id),$('#pub-all'))};
-async function loadPub(){try{const r=await fetch('lyrics.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();PUB={lyrics:j.lyrics||{},sync:j.sync||{},titles:j.titles||{},artists:j.artists||[],tracks:j.tracks||[]};PUB.tracks.forEach(x=>{if(!TR.some(t=>t.id===x.id)){TR.push({id:x.id,title:x.title,artist:x.artist,src:x.file,lyrics:PUB.lyrics[x.id]||'No lyrics yet'});orig.push(TR[TR.length-1].lyrics)}});TR.forEach((t,i)=>{const nt=PUB.titles[t.id];if(nt&&!TT[t.id]){t.title=nt.t;t.artist=nt.a;t.note=nt.n||''}if(PUB.lyrics[t.id]!==undefined){orig[i]=PUB.lyrics[t.id];if(custom[t.id]===undefined)t.lyrics=PUB.lyrics[t.id]}});renderLyrics();if(TR[+ss.value])si.value=TR[+ss.value].lyrics;namesRefresh()}catch(e){}}
+async function loadPub(){try{const r=await fetch('lyrics.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();PUB={lyrics:j.lyrics||{},sync:j.sync||{},titles:j.titles||{},artists:j.artists||[],tracks:j.tracks||[],pics:j.pics||{}};PUB.tracks.forEach(x=>{if(!TR.some(t=>t.id===x.id)){TR.push({id:x.id,title:x.title,artist:x.artist,src:x.file,lyrics:PUB.lyrics[x.id]||'No lyrics yet'});orig.push(TR[TR.length-1].lyrics)}});TR.forEach((t,i)=>{const nt=PUB.titles[t.id];if(nt&&!TT[t.id]){t.title=nt.t;t.artist=nt.a;t.note=nt.n||''}if(PUB.lyrics[t.id]!==undefined){orig[i]=PUB.lyrics[t.id];if(custom[t.id]===undefined)t.lyrics=PUB.lyrics[t.id]}});renderLyrics();if(TR[+ss.value])si.value=TR[+ss.value].lyrics;namesRefresh();try{artsRender()}catch(e){}}catch(e){}}
 loadPub();
 
 /* ============ 21. TOOLS + COMMAND PALETTE ============ */
