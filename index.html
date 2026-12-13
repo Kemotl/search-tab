@@ -706,6 +706,8 @@ html[data-perf=fast] .ab{background:rgba(48,40,96,.9);-webkit-backdrop-filter:no
 
 .pkav{overflow:hidden}.pkav img{width:100%;height:100%;object-fit:cover;display:block}.pkav.hasimg{background:none}
 #ap-box select,#ap-box input[type=file]{width:100%;margin:4px 0}
+body.lyedit .ln.pinned::before{content:'📌 ';font-size:.75em}
+#ln-now{min-width:96px}
 </style>
 </head>
 <body>
@@ -1186,7 +1188,7 @@ function lyClamp(o){const n=lyPos.length-1,mx=n>=0?lyPos[n]+lyHt[n]-lyH()*.6:0;r
 function lyGo(inst){if(!SY)return;lyStop();lyMeasure();lyr.classList.remove('user');if(inst){lyr.classList.add('drag');lySet(lyTarget());void lyr.offsetWidth;lyr.classList.remove('drag')}else lySet(lyTarget())}
 function lyFollow(){if(!SY)return;if(lyDown&&Date.now()-lastWheel<3000)return;lyDown=false;lyGo(false)}
 function renderLyrics(){const t=TR[cur];if(!t)return;lines=t.lyrics.split('\n');SY=getSync(t);lyr.textContent='';lineEls=lines.map((l,i)=>{const d=document.createElement('div');d.className='ln';d.dir='auto';d.textContent=l||' ';d.onclick=()=>{if(lyMoved){lyMoved=false;return}if(SY){lastWheel=0;clearTimeout(lyIdle);if(document.body.classList.contains('lyedit'))lySelect(i);A.currentTime=Math.max(0,SY.t[i]+SY.o-.25);if(A.paused)doPlay()}};lyr.append(d);return d});actI=-1;lastN=-1;wordEls=[];if(!SY&&lyAuto){document.body.classList.remove('lyrfull');lyAuto=false}lyr.classList.toggle('sync',!!SY);cancelAnimationFrame(lyTw);lyr.scrollTop=0;if(SY){lyMeasure();lineEls.forEach((e,k)=>{e.style.setProperty('--d',Math.min(6,k+1));e.style.setProperty('--dl',Math.min(8,k));e.classList.toggle('far',k>9)});lyGo(true)}
- $('#sync-row').hidden=!SY;$('#sync-tag').textContent=SY?(SY.auto?'≈ auto-synced':'✓ synced'):'';$('#off-v').textContent=SY?((SY.o>=0?'+':'')+SY.o.toFixed(1)+'s'):'';if(SY&&!A.paused)lstart();if(!SY)autoBg(cur)}
+ $('#sync-row').hidden=!SY;$('#sync-tag').textContent=SY?(SY.auto?'≈ auto-synced':'✓ synced'):'';$('#off-v').textContent=SY?((SY.o>=0?'+':'')+SY.o.toFixed(1)+'s'):'';if(SY&&!A.paused)lstart();if(!SY)autoBg(cur);try{lyMarkPins()}catch(e){}}
 let lySel=-1;
 function lyCur(){return lySel>=0&&lySel<lines.length?lySel:Math.max(actI,0)}
 function lyInfo(){$('#ln-info').textContent=SY?('#'+(lyCur()+1)+' / '+lines.length+' · '+(SY.t[lyCur()]+SY.o).toFixed(2)+'s'):'no sync'}
@@ -1194,7 +1196,7 @@ function lySelect(i){lySel=i;lineEls.forEach((e,k)=>e.classList.toggle('sel',k==
 let RIP=get('kemo_rip')!=='0';
 function lyEditSet(i,v){if(!SY)return;const t=TR[cur],u=LS('kemo_sync',{}),arr=SY.t.slice(),lo=i>0?arr[i-1]+.02:0,hi=RIP?1e9:i<arr.length-1?arr[i+1]-.02:1e9,old=arr[i];arr[i]=+Math.min(hi,Math.max(lo,v-SY.o)).toFixed(2);if(RIP){const dl=arr[i]-old;for(let j=i+1;j<arr.length;j++)arr[j]=+Math.max(arr[j-1]+.02,arr[j]+dl).toFixed(2)}u[t.id]={t:arr,o:SY.o,auto:0,an:(u[t.id]&&u[t.id].an)||[]};set('kemo_sync',JSON.stringify(u));SY.t=arr;SY.auto=0;$('#sync-tag').textContent='✓ synced';lyInfo()}
 function lyHear(i){A.currentTime=Math.max(0,SY.t[i]+SY.o-.25);if(A.paused)doPlay()}
-$('#lyr-edit').onclick=()=>{if(!SY){toast('This track has no sync to edit yet');return}document.body.classList.toggle('lyedit');lySel=-1;lineEls.forEach(e=>e.classList.remove('sel'));lyInfo();requestAnimationFrame(()=>lyGo(true))};
+$('#lyr-edit').onclick=()=>{if(!SY){toast('This track has no sync to edit yet');return}document.body.classList.toggle('lyedit');lyMarkPins();lySel=-1;lineEls.forEach(e=>e.classList.remove('sel'));lyInfo();requestAnimationFrame(()=>lyGo(true))};
 document.querySelectorAll('#ln-tools [data-d]').forEach(b=>b.onclick=()=>{if(!SY)return;const i=lyCur();lyEditSet(i,SY.t[i]+SY.o+ +b.dataset.d);lySelect(i);lyHear(i)});
 function lyWarp(i,v){if(!SY)return;const t=TR[cur],u=LS('kemo_sync',{}),old=SY.t.slice(),arr=old.slice(),n=arr.length,nv=+Math.max(0,v-SY.o).toFixed(2),prevU=u[t.id]||{},an=(prevU.an||[]).filter(x=>x!==i&&x<n).sort((a,b)=>a-b),pv=an.filter(x=>x<i).pop(),nx=an.find(x=>x>i),a0=pv!==undefined?pv:0;
  if(a0<i){const dn=old[i]-old[a0],dm=nv-arr[a0];for(let j=a0+1;j<i;j++)arr[j]=dn>0.01?+(arr[a0]+(old[j]-old[a0])*dm/dn).toFixed(2):arr[a0]+.05*(j-a0)}
@@ -1203,7 +1205,11 @@ function lyWarp(i,v){if(!SY)return;const t=TR[cur],u=LS('kemo_sync',{}),old=SY.t
  else{const dl=nv-old[i];for(let j=i+1;j<n;j++)arr[j]=+(old[j]+dl).toFixed(2)}
  for(let j=1;j<n;j++)if(arr[j]<=arr[j-1])arr[j]=+(arr[j-1]+.05).toFixed(2);
  an.push(i);an.sort((a,b)=>a-b);u[t.id]={t:arr,o:SY.o,auto:0,an};set('kemo_sync',JSON.stringify(u));SY.t=arr;SY.auto=0;$('#sync-tag').textContent='✓ synced';lyInfo()}
-$('#ln-now').onclick=()=>{if(!SY)return;const i=lyCur();lyWarp(i,A.currentTime-.12*A.playbackRate);lySelect(i)};
+function lyMarkPins(){const u=(LS('kemo_sync',{})[TR[cur]&&TR[cur].id]||{}),an=u.an||[];lineEls.forEach((e,k)=>e.classList.toggle('pinned',an.includes(k)))}
+$('#ln-now').onclick=()=>{if(!SY)return;const i=lyCur(),v=A.currentTime-.12*A.playbackRate,pv=i>0?SY.t[i-1]+SY.o:0;
+ if(A.paused&&A.currentTime<1){toast('▶ Play the song first, then pin when the singer starts this line');return}
+ if(v<=pv){toast('⚠️ That is before the previous line ('+pv.toFixed(1)+'s). Pick the right line or play further.');return}
+ const old=SY.t[i]+SY.o;lyWarp(i,v);lySelect(i);lyMarkPins();const m=Math.floor(v/60),sc=(v%60).toFixed(1).padStart(4,'0');toast('📌 Line '+(i+1)+' pinned at '+m+':'+sc+' ('+(v-old>=0?'+':'')+(v-old).toFixed(1)+'s)')};
 $('#ln-play').onclick=()=>{if(SY)lyHear(lyCur())};
 const ripUI=()=>{const b=$('#ln-rip');b.classList.toggle('gold',RIP);b.textContent=RIP?'⇣ All after: ON':'⇣ All after: OFF'};ripUI();$('#ln-rip').onclick=()=>{RIP=!RIP;set('kemo_rip',RIP?'1':'0');ripUI()};
 setInterval(()=>{if(document.body.classList.contains('lyedit'))lyInfo()},400);
