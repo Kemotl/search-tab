@@ -1157,7 +1157,7 @@ A.volume=+(get('kemo_vol')??1);$('#x-vol').value=A.volume;A.playbackRate=spd;$('
 const shufUI=()=>{$('#x-shuf').classList.toggle('on',shuffle)};const repUI=()=>{$('#x-rep').innerHTML=rep==='one'?IC.rep1:IC.rep;$('#x-rep').classList.toggle('on',rep!=='off')};shufUI();repUI();
 let FA=get('kemo_art')||'';
 const singers=a=>(a||'').split(/\s*(?:&|,|\(feat\.?|feat\.?|\))\s*/i).map(x=>x.trim()).filter(Boolean);
-const TILE_ALIAS={'arsenik and abo el anwar':'Arsenik','ziad zaza and abo el anwar':'Abo el Anwar'},TILE_HIDE=['lil baba','ziad zaza'];
+const TILE_ALIAS={'arsenik and abo el anwar':'Arsenik','ziad zaza and abo el anwar':'Abo el Anwar'},TILE_HIDE=['lil baba','ziad zaza','ismail nosrat'];
 const tilesOf=a=>{const k=(a||'').trim().toLowerCase();if(TILE_ALIAS[k])return[TILE_ALIAS[k]];return singers(a).filter(x=>!TILE_HIDE.includes(x.toLowerCase()))};
 const inArt=t=>!FA||tilesOf(t.artist).some(x=>x.toLowerCase()===FA.toLowerCase());
 function tileList(){const c={},nm={};TR.forEach(t=>tilesOf(t.artist).forEach(x=>{const k=x.toLowerCase();c[k]=(c[k]||0)+1;if(!nm[k])nm[k]=x}));return Object.keys(c).sort((a,b)=>c[b]-c[a]).map(k=>({name:nm[k],count:c[k]}))}
