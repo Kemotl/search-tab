@@ -1614,12 +1614,12 @@ async function regEdit(fn,msg){if(!ghTok())throw new Error('Add your GitHub toke
 const ghx=(method,path,body)=>fetch(`https://api.github.com/repos/${ghRepo()}/${path}`,{method,headers:{Authorization:'Bearer '+ghTok(),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(body?{'content-type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
 const ghj=async r=>{if(!r.ok)throw new Error(await ghMsg(r));return r.json()};
 const asNm=f=>f.name.replace(/\.[^.]+$/,'').replace(/_+/g,' ').trim();
-$('#as-file').onchange=e=>{const L=$('#as-list');L.innerHTML='';[...e.target.files].forEach((f,i)=>{const r=document.createElement('div');r.className='row';r.style.flexWrap='nowrap';const n=document.createElement('input');n.value=asNm(f);n.dir='auto';n.setAttribute('aria-label','Song name '+(i+1));n.style.flex='1';r.appendChild(n);L.appendChild(r)});$('#as-title').style.display=e.target.files.length>1?'none':''; if(e.target.files.length===1)$('#as-title').value=asNm(e.target.files[0])};
+$('#as-file').onchange=e=>{const L=$('#as-list'),fs=[...e.target.files];L.innerHTML='';fs.forEach((f,i)=>{const r=document.createElement('div');r.style.cssText='display:flex;flex-direction:column;gap:4px;margin:6px 0';const n=document.createElement('input');n.className='as-n';n.value=asNm(f);n.dir='auto';n.placeholder='Song name';n.setAttribute('aria-label','Song name '+(i+1));const t=document.createElement('input');t.className='as-a';t.setAttribute('list','as-artists');t.value=$('#as-artist').value.trim();t.placeholder='Artist';t.setAttribute('aria-label','Artist '+(i+1));r.append(n,t);L.appendChild(r)});const m=fs.length>0;$('#as-title').parentElement.style.display=m?'none':''};
 $('#as-go').onclick=async()=>{const fs=[...$('#as-file').files],a=$('#as-artist').value.trim()||'Abyusif',st=$('#as-st'),b=$('#as-go');
  if(!fs.length){toast('Choose mp3 files');return}if(!ghTok()){toast('Add your GitHub token first (GitHub setup).');return}
- const li=[...document.querySelectorAll('#as-list input')];const ns=fs.map((f,i)=>((fs.length>1&&li.length===fs.length?li[i].value:fs.length===1?$('#as-title').value:'').trim())||asNm(f)||('Song '+(i+1)));
+ const ln=[...document.querySelectorAll('#as-list .as-n')],la=[...document.querySelectorAll('#as-list .as-a')],ok=ln.length===fs.length;const ns=fs.map((f,i)=>((ok?ln[i].value:'').trim())||asNm(f)||('Song '+(i+1))),as=fs.map((f,i)=>((ok?la[i].value:'').trim())||a);
  b.disabled=true;
- try{let id0=Math.max(0,...TR.map(t=>+t.id||0),...PUB.tracks.map(t=>+t.id||0));const items=fs.map((f,i)=>({f,n:ns[i],id:id0+i+1,file:(id0+i+1)+'.mp3'}));
+ try{let id0=Math.max(0,...TR.map(t=>+t.id||0),...PUB.tracks.map(t=>+t.id||0));const items=fs.map((f,i)=>({f,n:ns[i],a:as[i],id:id0+i+1,file:(id0+i+1)+'.mp3'}));
   const br='main';st.textContent='⏳ Preparing…';
   const ref=await ghj(await ghx('GET','git/ref/heads/'+br)),head=ref.object.sha,hc=await ghj(await ghx('GET','git/commits/'+head));
   const entries=[];
@@ -1630,14 +1630,14 @@ $('#as-go').onclick=async()=>{const fs=[...$('#as-file').files],a=$('#as-artist'
   let data={v:1,lyrics:{},sync:{},titles:{}};const g=await ghx('GET','contents/lyrics.json?ref='+br);
   if(g.status===200){try{data=JSON.parse(fromB64((await g.json()).content))}catch(e){}}else if(g.status!==404)throw new Error(await ghMsg(g));
   data.lyrics=data.lyrics||{};data.sync=data.sync||{};data.titles=data.titles||{};data.tracks=data.tracks||[];data.artists=data.artists||[];
-  items.forEach(it=>{if(!data.tracks.some(x=>x.id===it.id))data.tracks.push({id:it.id,title:it.n,artist:a,file:it.file})});
+  items.forEach(it=>{if(!data.tracks.some(x=>x.id===it.id))data.tracks.push({id:it.id,title:it.n,artist:it.a,file:it.file})});
   const jb=await ghj(await ghx('POST','git/blobs',{content:toB64(JSON.stringify(data)),encoding:'base64'}));entries.push({path:'lyrics.json',mode:'100644',type:'blob',sha:jb.sha});
   const tr=await ghj(await ghx('POST','git/trees',{base_tree:hc.tree.sha,tree:entries}));
   const cm=await ghj(await ghx('POST','git/commits',{message:'Add '+items.length+(items.length>1?' songs':' song')+': '+items.map(x=>x.n).join(', ').slice(0,120),tree:tr.sha,parents:[head]}));
   await ghj(await ghx('PATCH','git/refs/heads/'+br,{sha:cm.sha}));
-  items.forEach(it=>{PUB.tracks.push({id:it.id,title:it.n,artist:a,file:it.file});TR.push({id:it.id,title:it.n,artist:a,src:URL.createObjectURL(it.f),lyrics:'No lyrics yet'});orig.push('No lyrics yet')});
+  items.forEach(it=>{PUB.tracks.push({id:it.id,title:it.n,artist:it.a,file:it.file});TR.push({id:it.id,title:it.n,artist:it.a,src:URL.createObjectURL(it.f),lyrics:'No lyrics yet'});orig.push('No lyrics yet')});
   namesRefresh();ss.value=TR.length-items.length;ss.dispatchEvent(new Event('change'));nameFill();
-  st.textContent='✅ Added '+items.length+(items.length>1?' songs':' song')+' in one commit. Paste lyrics and Publish. Other devices get them in about a minute.';toast('✅ '+items.length+' added');confetti();$('#as-file').value='';$('#as-title').value='';$('#as-list').innerHTML='';$('#as-title').style.display=''}
+  st.textContent='✅ Added '+items.length+(items.length>1?' songs':' song')+' in one commit. Paste lyrics and Publish. Other devices get them in about a minute.';toast('✅ '+items.length+' added');confetti();$('#as-file').value='';$('#as-title').value='';$('#as-list').innerHTML='';$('#as-title').parentElement.style.display=''}
  catch(e){st.textContent='⚠️ '+(e.message||e)}b.disabled=false};
 $('#as-art').onclick=async()=>{const a=(prompt('Artist name')||'').trim();if(!a)return;try{await regEdit(d=>{if(!d.artists.includes(a))d.artists.push(a)},'Add artist '+a);if(!PUB.artists.includes(a))PUB.artists.push(a);artsRender();$('#as-artist').value=a;toast('✅ Artist added')}catch(e){toast('⚠️ '+(e.message||e))}};
 $('#pub-all').onclick=()=>{const su=LS('kemo_sync',{});pubRun(TR.filter(t=>custom[t.id]!==undefined||su[t.id]||TT[t.id]).map(t=>t.id),$('#pub-all'))};
