@@ -67,6 +67,8 @@ class MainActivity : android.app.Activity() {
         }, android.content.IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), if (android.os.Build.VERSION.SDK_INT >= 33) Context.RECEIVER_EXPORTED else 0)
     }
 
+    private lateinit var topBar: View
+    private lateinit var navBar: View
     private lateinit var web: WebView
     private lateinit var url: EditText
     private lateinit var bar: ProgressBar
@@ -117,6 +119,7 @@ class MainActivity : android.app.Activity() {
         nav.addView(btn("🧹") { clearData() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         col.addView(top); col.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3)))
         col.addView(web, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)); col.addView(nav)
+        topBar = top; navBar = nav
         root.addView(col, FrameLayout.LayoutParams(-1, -1)); setContentView(root)
 
         web.settings.apply {
@@ -151,7 +154,7 @@ class MainActivity : android.app.Activity() {
                     else -> { try { startActivity(Intent(Intent.ACTION_VIEW, u)) } catch (_: Exception) {}; true }
                 }
             }
-            override fun onPageStarted(v: WebView, u: String, f: Bitmap?) { url.setText(u); AdBlock.blocked.set(0); refreshShield() }
+            override fun onPageStarted(v: WebView, u: String, f: Bitmap?) { setChrome(Uri.parse(u).host != "kemo-search.vercel.app"); url.setText(u); AdBlock.blocked.set(0); refreshShield() }
             override fun onPageFinished(v: WebView, u: String) { if (AdBlock.enabled) v.evaluateJavascript(AdBlock.CSS_JS, null) }
         }
         web.webChromeClient = object : WebChromeClient() {
@@ -166,12 +169,15 @@ class MainActivity : android.app.Activity() {
             }
             override fun onPermissionRequest(r: PermissionRequest) { r.deny() }   // no camera/mic for sites
         }
+        setChrome(false)
         web.addJavascriptInterface(Bridge(), "KemoApp")
         refreshShield()
         checkForUpdate(false)
         web.loadUrl(intent?.data?.toString() ?: HOME)
     }
 
+    /** App mode: on our own site no browser bars at all. Bars appear only on outside websites. */
+    private fun setChrome(show: Boolean) { val v = if (show) View.VISIBLE else View.GONE; topBar.visibility = v; navBar.visibility = v }
     private fun refreshShield() { shield.text = if (AdBlock.enabled) "🛡${AdBlock.blocked.get()}" else "🛡off"; shield.setTextColor(Color.parseColor(if (AdBlock.enabled) "#7CFFB2" else "#888888")) }
     private fun hideKb() { (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(url.windowToken, 0); url.clearFocus() }
 
