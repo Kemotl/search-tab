@@ -21,6 +21,52 @@ const val HOME = "https://kemo-search.vercel.app/"
 const val SEARCH = "https://search.brave.com/search?q="
 
 class MainActivity : android.app.Activity() {
+    private fun myCode(): Int = @Suppress("DEPRECATION") packageManager.getPackageInfo(packageName, 0).versionCode
+
+    inner class Bridge {
+        private fun official() = Uri.parse(web.url ?: "").host == "kemo-search.vercel.app"
+        @JavascriptInterface fun version(): String = @Suppress("DEPRECATION") packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+        @JavascriptInterface fun checkUpdate() { if (official()) checkForUpdate(true) }
+    }
+
+    private fun checkForUpdate(manual: Boolean) {
+        Thread {
+            try {
+                val c = java.net.URL(HOME + "app-version.json?t=" + System.currentTimeMillis()).openConnection() as java.net.HttpURLConnection
+                c.connectTimeout = 8000; c.readTimeout = 8000
+                val j = org.json.JSONObject(c.inputStream.bufferedReader().readText())
+                val code = j.getInt("code"); val name = j.optString("name", "")
+                runOnUiThread {
+                    if (code > myCode()) {
+                        android.app.AlertDialog.Builder(this).setTitle("Update available").setMessage("New version $name is ready. Install now?")
+                            .setPositiveButton("Update") { _, _ -> downloadApk(HOME + j.optString("url", "kemo.apk") + "?v=" + code) }
+                            .setNegativeButton("Later", null).show()
+                    } else if (manual) Toast.makeText(this, "You're up to date ✓", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) { if (manual) runOnUiThread { Toast.makeText(this, "Couldn't check (no internet?)", Toast.LENGTH_SHORT).show() } }
+        }.start()
+    }
+
+    private fun downloadApk(u: String) {
+        if (android.os.Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
+            Toast.makeText(this, "Allow installing from this app, then tap Update again", Toast.LENGTH_LONG).show()
+            startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))); return
+        }
+        val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+        val id = dm.enqueue(DownloadManager.Request(Uri.parse(u)).setTitle("Kemo update").setMimeType("application/vnd.android.package-archive")
+            .setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, "kemo-update.apk")
+            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED))
+        Toast.makeText(this, "Downloading update…", Toast.LENGTH_SHORT).show()
+        registerReceiver(object : android.content.BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) {
+                if (i.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1) != id) return
+                unregisterReceiver(this)
+                val uri = dm.getUriForDownloadedFile(id) ?: return
+                startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+        }, android.content.IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), if (android.os.Build.VERSION.SDK_INT >= 33) Context.RECEIVER_EXPORTED else 0)
+    }
+
     private lateinit var web: WebView
     private lateinit var url: EditText
     private lateinit var bar: ProgressBar
@@ -120,7 +166,9 @@ class MainActivity : android.app.Activity() {
             }
             override fun onPermissionRequest(r: PermissionRequest) { r.deny() }   // no camera/mic for sites
         }
+        web.addJavascriptInterface(Bridge(), "KemoApp")
         refreshShield()
+        checkForUpdate(false)
         web.loadUrl(intent?.data?.toString() ?: HOME)
     }
 

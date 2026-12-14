@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     paths: ['android-app/**', '.github/workflows/android.yml']
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -14,7 +16,11 @@ jobs:
         with: { gradle-version: '8.7' }
       - run: gradle assembleDebug --no-daemon
         working-directory: android-app
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Kemo-APK
-          path: android-app/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish APK to the site
+        run: |
+          cp android-app/app/build/outputs/apk/debug/app-debug.apk kemo.apk
+          echo "{\"code\":${GITHUB_RUN_NUMBER},\"name\":\"1.${GITHUB_RUN_NUMBER}\",\"url\":\"kemo.apk\"}" > app-version.json
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add kemo.apk app-version.json
+          git commit -m "Publish app 1.${GITHUB_RUN_NUMBER}"
+          git pull -q --rebase origin main; git push origin HEAD:main
