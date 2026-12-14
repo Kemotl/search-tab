@@ -9,6 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Kemo_otak Command Center | XEMOX AUDIO</title>
 <link rel="icon" href="sasd.jpg" type="image/jpeg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <script>window.__pubWait=new Promise(function(r){window.__pubRes=r});try{window.__pubP=fetch('lyrics.json',{cache:'no-cache'}).then(function(r){return r.ok?r.text():null}).catch(function(){return null})}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Cairo:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Cairo:wght@500;700&display=swap" rel="stylesheet"></noscript>
@@ -727,6 +729,14 @@ body.lyedit .ln.pinned::before{content:'📌 ';font-size:.75em}
 .fvm small{font-size:.72rem;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(min-width:761px){#fv-list{flex-wrap:wrap;overflow:visible}}
 html[data-perf=fast] .fv{background:rgba(48,40,96,.9)}
+
+/* offline */
+#x-off{color:#fff;min-width:42px}
+#x-off.saved{color:#7dffb0}
+#x-off.busy{font-size:.7rem}
+body.offline .pi.noff{opacity:.35}
+body.offline #off-all{display:none}
+#off-all.busy{background:var(--a);color:#fff}
 </style>
 </head>
 <body>
@@ -809,6 +819,7 @@ html[data-perf=fast] .fv{background:rgba(48,40,96,.9)}
       <div class="seek"><span id="x-cur">0:00</span><input type="range" id="x-seek" min="0" max="1000" value="0" aria-label="Seek"><span id="x-dur">0:00</span></div>
       <div class="ctrl">
         <button id="x-fav" aria-label="Favorite"></button>
+        <button id="x-off" aria-label="Save offline" title="Save this song for offline">☁</button>
         <button id="x-prev" aria-label="Previous"></button>
         <button id="x-play" class="main" aria-label="Play"></button>
         <button id="x-next" aria-label="Next"></button>
@@ -816,7 +827,7 @@ html[data-perf=fast] .fv{background:rgba(48,40,96,.9)}
       </div>
       <div class="plw"><div id="x-pick"><div class="pk-h">🎧 What do you want to listen to today?</div><div id="x-pk-list"></div></div><input type="text" id="x-find" placeholder="Search tracks…" aria-label="Search tracks">
       <div class="chips" style="justify-content:flex-start;margin-top:8px;flex-wrap:nowrap;overflow-x:auto" id="x-art"></div>
-      <div class="chips" style="justify-content:flex-start;margin-top:8px" id="x-filter"><button class="sm" id="x-back">‹ Artists</button><button class="sm on" data-pl="all">All</button><button class="sm" data-pl="fav">♥ Favorites</button></div>
+      <div class="chips" style="justify-content:flex-start;margin-top:8px" id="x-filter"><button class="sm" id="x-back">‹ Artists</button><button class="sm on" data-pl="all">All</button><button class="sm" data-pl="fav">♥ Favorites</button><button class="sm" id="off-all" title="Save every song in this list for offline">⬇ Save list</button><button class="sm" id="off-clr" title="Delete saved songs" hidden>🗑</button></div>
       <div id="x-list"></div></div>
       <audio id="x-audio" preload="metadata"></audio>
     </section>
@@ -1191,9 +1202,9 @@ const pool=()=>{const p=TR.map((t,i)=>i).filter(i=>inArt(TR[i]));return p.length
 function noteUI(t){const e=$('#x-note');if(!e)return;e.textContent=t&&t.note||'';e.hidden=!(t&&t.note)}
 function allArtists(){const c={};TR.forEach(t=>singers(t.artist).forEach(x=>c[x]=(c[x]||0)+1));((typeof PUB!=='undefined'&&PUB.artists)||[]).forEach(x=>{if(!(x in c))c[x]=0});return Object.keys(c).sort((a,b)=>c[b]-c[a])}
 function artsRender(){const B=$('#x-art');if(!B)return;B.textContent='';const L=allArtists();if(FA&&!L.concat(tileList().map(x=>x.name)).some(x=>x.toLowerCase()===FA.toLowerCase()))FA='';[['','All'],...L.map(x=>[x,x])].forEach(([v,n])=>{const b=document.createElement('button');b.className='sm'+(v===FA?' on':'');b.textContent=n;b.dataset.a=v;B.append(b)});const dl=$('#as-artists');if(dl){dl.textContent='';L.forEach(x=>{const o=document.createElement('option');o.value=x;dl.append(o)})}}
-function renderList(){const L=$('#x-list');L.innerHTML='';let N=0;TR.forEach((t,i)=>{if(!inArt(t))return;if(flt==='fav'&&!favs.has(t.id))return;if(q&&!(t.title+' '+t.artist).toLowerCase().includes(q))return;const d=document.createElement('div');d.className='pi'+(i===cur?' active':'');d.dataset.i=i;const n=document.createElement('span');n.className='t';n.textContent=`${++N}. ${t.title}`+(isSpecial(t.id)?' ⭐':'');const a=document.createElement('small');a.textContent=t.artist;const h=document.createElement('button');h.className='h';h.textContent=favs.has(t.id)?'♥':'♡';h.setAttribute('aria-label','Favorite');h.onclick=e=>{e.stopPropagation();toggleFav(t.id)};d.append(n,a,h);d.onclick=()=>loadTrack(i,true);L.append(d)});if(!L.children.length){const p=document.createElement('div');p.className='sys';p.style.padding='14px';p.textContent=flt==='fav'?'No favorites yet. Tap ♡ on a track.':'No tracks found.';L.append(p)}}
+function renderList(){const L=$('#x-list');L.innerHTML='';let N=0;TR.forEach((t,i)=>{if(!inArt(t))return;if(flt==='fav'&&!favs.has(t.id))return;if(q&&!(t.title+' '+t.artist).toLowerCase().includes(q))return;const d=document.createElement('div');d.className='pi'+(i===cur?' active':'');d.dataset.i=i;const n=document.createElement('span');n.className='t';n.textContent=`${++N}. ${t.title}`+(isSpecial(t.id)?' ⭐':'')+(isOff(t)?' ⬇':'');const a=document.createElement('small');a.textContent=t.artist;const h=document.createElement('button');h.className='h';h.textContent=favs.has(t.id)?'♥':'♡';h.setAttribute('aria-label','Favorite');h.onclick=e=>{e.stopPropagation();toggleFav(t.id)};d.append(n,a,h);d.onclick=()=>loadTrack(i,true);L.append(d)});if(!L.children.length){const p=document.createElement('div');p.className='sys';p.style.padding='14px';p.textContent=flt==='fav'?'No favorites yet. Tap ♡ on a track.':'No tracks found.';L.append(p)}}
 function toggleFav(id){favs.has(id)?favs.delete(id):favs.add(id);set('kemo_favs',JSON.stringify([...favs]));renderList();favUI()}
-const favUI=()=>$('#x-fav').innerHTML=TR[cur]&&favs.has(TR[cur].id)?IC.heartF:IC.heart;
+const favUI=()=>{$('#x-fav').innerHTML=TR[cur]&&favs.has(TR[cur].id)?IC.heartF:IC.heart;try{offUI()}catch(e){}};
 $('#x-fav').onclick=()=>TR[cur]&&toggleFav(TR[cur].id);
 $('#x-find').oninput=e=>{q=e.target.value.trim().toLowerCase();renderList()};
 $('#x-filter').onclick=e=>{const b=e.target.closest('button');if(!b)return;flt=b.dataset.pl;$$('#x-filter button').forEach(x=>x.classList.toggle('on',x===b));renderList()};
@@ -1296,6 +1307,37 @@ let pAcc=0,pLast=0,pDone=false,pId=null;
 function countPlay(id){const was=isSpecial(id),c=Date.now()-30*DAYMS,a=(PLAYS[id]||[]).filter(x=>x>c);a.push(Date.now());PLAYS[id]=a.slice(-300);set('kemo_plays',JSON.stringify(PLAYS));if(was!==isSpecial(id)){renderList();toast('⭐ '+(TR.find(t=>t.id===id)||{}).title+' is now a favorite')}favRender()}
 A.addEventListener('timeupdate',()=>{const t=A.currentTime,d=A.duration;if(!d||!TR[cur])return;const id=TR[cur].id;if(id!==pId){pId=id;pAcc=0;pDone=false;pLast=t}const dt=t-pLast;pLast=t;if(dt<0&&t<2){pAcc=0;pDone=false}else if(dt>0&&dt<2.5&&!A.paused)pAcc+=dt;if(!pDone&&pAcc>=Math.min(30,d*.5)){pDone=true;countPlay(id)}});
 A.addEventListener('ended',()=>{pAcc=0;pDone=false});A.addEventListener('play',()=>favRender());A.addEventListener('pause',()=>favRender());
+/* ===== offline songs ===== */
+const OFFC='kemo-songs',CANOFF='caches' in window&&window.isSecureContext;let OFFSET=new Set(),offBusy=false,offStop=false;
+const offUrl=t=>new URL(t.src||`${t.id}.mp3`,location.href).href,isOff=t=>OFFSET.has(offUrl(t));
+function offUI(){const t=TR[cur],b=$('#x-off');if(!b)return;if(!CANOFF){b.hidden=true;$('#off-all').hidden=true;return}
+ if(!b.classList.contains('busy')){const sv=t&&isOff(t);b.classList.toggle('saved',!!sv);b.textContent=sv?'✓':'☁';b.title=sv?'Saved offline (tap to remove)':'Save this song for offline'}
+ $('#off-clr').hidden=!OFFSET.size;$$('#x-list .pi').forEach(d=>{const tt=TR[+d.dataset.i];d.classList.toggle('noff',!!tt&&!isOff(tt))});document.body.classList.toggle('offline',!navigator.onLine)}
+async function offScan(){if(!CANOFF)return;try{const c=await caches.open(OFFC);OFFSET=new Set((await c.keys()).map(r=>r.url))}catch(e){}renderList();offUI()}
+async function offSave(t,onp){const u=offUrl(t),c=await caches.open(OFFC);if(await c.match(u)){OFFSET.add(u);return}
+ const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const len=+r.headers.get('content-length')||0,rd=r.body.getReader(),ch=[];let got=0;
+ for(;;){if(offStop){try{rd.cancel()}catch(e){}throw new Error('stopped')}const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;onp&&onp(len?got/len:0)}
+ if(len&&got!==len)throw new Error('incomplete download');await c.put(u,new Response(new Blob(ch,{type:'audio/mpeg'}),{status:200,headers:{'Content-Type':'audio/mpeg','Content-Length':String(got)}}));OFFSET.add(u)}
+async function offRemove(t){const c=await caches.open(OFFC);await c.delete(offUrl(t));OFFSET.delete(offUrl(t))}
+async function offPersist(){try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}}
+$('#x-off').onclick=async()=>{const t=TR[cur],b=$('#x-off');if(!t||offBusy)return;
+ if(isOff(t)){await offRemove(t);toast('Removed from offline');renderList();offUI();return}
+ if(!navigator.onLine){toast('You are offline');return}
+ offBusy=true;offStop=false;b.classList.add('busy');await offPersist();
+ try{await offSave(t,p=>{b.textContent=Math.round(p*100)+'%'});toast('⬇ Saved for offline: '+t.title)}catch(e){toast('⚠️ Could not save: '+(e.message||e))}
+ offBusy=false;b.classList.remove('busy');renderList();offUI()};
+$('#off-all').onclick=async()=>{const B=$('#off-all');if(offBusy){offStop=true;return}if(!navigator.onLine){toast('You are offline');return}
+ const L=pool().map(i=>TR[i]).filter(t=>!isOff(t));if(!L.length){toast('Everything in this list is already saved');return}
+ let est='';try{const e=await navigator.storage.estimate();est=' (free ≈ '+Math.round((e.quota-e.usage)/1048576)+' MB)'}catch(e){}
+ if(!confirm('Save '+L.length+' songs for offline? About '+Math.round(L.length*5.2)+' MB'+est))return;
+ offBusy=true;offStop=false;B.classList.add('busy');await offPersist();let n=0,fail=0;
+ for(const t of L){if(offStop)break;B.textContent='⬇ '+n+'/'+L.length+' · tap to stop';try{await offSave(t,null);n++}catch(e){if(e.message==='stopped')break;fail++}}
+ offBusy=false;B.classList.remove('busy');B.textContent='⬇ Save list';toast(offStop?'Stopped. Saved '+n:'⬇ Saved '+n+' songs'+(fail?' ('+fail+' failed)':''));offStop=false;renderList();offUI()};
+$('#off-clr').onclick=async()=>{if(!confirm('Delete all '+OFFSET.size+' offline songs from this device?'))return;try{await caches.delete(OFFC)}catch(e){}OFFSET=new Set();toast('Offline songs removed');renderList();offUI()};
+window.addEventListener('online',offUI);window.addEventListener('offline',()=>{offUI();toast('📴 Offline: saved songs still play')});
+A.addEventListener('error',()=>{const t=TR[cur];if(t&&!navigator.onLine&&!isOff(t))toast('📴 This song is not saved offline')});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+setTimeout(offScan,0);
 let resume=0;renderList();{const l=LS('kemo_last',null);if(CFG.resume&&l&&TR[l.i]){resume=l.t||0;loadTrack(l.i,false)}else loadTrack(0,false)}favRender();
 /* real visualizer */
 let ac1,an,fd;function initAnalyser(){if(ac1||!/^https?:$/.test(location.protocol))return;try{ac1=new(window.AudioContext||window.webkitAudioContext)();const s=ac1.createMediaElementSource(A);an=ac1.createAnalyser();an.fftSize=128;s.connect(an);an.connect(ac1.destination);fd=new Uint8Array(an.frequencyBinCount)}catch(e){ac1=an=null}}
