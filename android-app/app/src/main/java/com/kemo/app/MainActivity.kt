@@ -1,0 +1,146 @@
+package com.kemo.app
+
+import android.annotation.SuppressLint
+import android.app.DownloadManager
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.net.Uri
+import android.os.Bundle
+import android.os.Environment
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import android.webkit.*
+import android.widget.*
+
+const val HOME = "https://kemo-search.vercel.app/"
+const val SEARCH = "https://search.brave.com/search?q="
+
+class MainActivity : android.app.Activity() {
+    private lateinit var web: WebView
+    private lateinit var url: EditText
+    private lateinit var bar: ProgressBar
+    private lateinit var shield: TextView
+    private lateinit var root: FrameLayout
+    private var customView: View? = null
+    private var customCb: WebChromeClient.CustomViewCallback? = null
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    private fun btn(t: String, f: () -> Unit) = TextView(this).apply {
+        text = t; textSize = 18f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
+        setPadding(dp(10), dp(6), dp(10), dp(6)); setOnClickListener { f() }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(b: Bundle?) {
+        super.onCreate(b)
+        AdBlock.load(this)
+        root = FrameLayout(this)
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.parseColor("#0b0818")) }
+        val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(4), dp(4), dp(4), dp(4)) }
+        url = EditText(this).apply {
+            setSingleLine(); setTextColor(Color.WHITE); setHintTextColor(Color.GRAY); hint = "Search or type URL"
+            textSize = 14f; imeOptions = EditorInfo.IME_ACTION_GO; setBackgroundColor(Color.parseColor("#1b1533")); setPadding(dp(12), dp(8), dp(12), dp(8))
+            inputType = android.text.InputType.TYPE_TEXT_VARIATION_URI
+            setOnEditorActionListener { _, _, _ -> go(text.toString()); hideKb(); true }
+            setOnFocusChangeListener { _, f -> if (f) post { selectAll() } }
+        }
+        shield = TextView(this).apply {
+            setTextColor(Color.parseColor("#7CFFB2")); textSize = 13f; setPadding(dp(8), dp(6), dp(8), dp(6)); text = "🛡0"
+            setOnClickListener {
+                AdBlock.enabled = !AdBlock.enabled
+                Toast.makeText(this@MainActivity, if (AdBlock.enabled) "Ad blocker ON" else "Ad blocker OFF (reloading)", Toast.LENGTH_SHORT).show()
+                refreshShield(); web.reload()
+            }
+        }
+        top.addView(btn("🏠") { web.loadUrl(HOME) })
+        top.addView(url, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        top.addView(shield)
+        top.addView(btn("⟳") { web.reload() })
+        bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100; visibility = View.GONE }
+        web = WebView(this)
+        val nav = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(dp(4), dp(2), dp(4), dp(2)) }
+        nav.addView(btn("‹") { if (web.canGoBack()) web.goBack() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        nav.addView(btn("›") { if (web.canGoForward()) web.goForward() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        nav.addView(btn("⤴") { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, web.url), null)) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        nav.addView(btn("🧹") { clearData() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        col.addView(top); col.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3)))
+        col.addView(web, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)); col.addView(nav)
+        root.addView(col, FrameLayout.LayoutParams(-1, -1)); setContentView(root)
+
+        web.settings.apply {
+            javaScriptEnabled = true; domStorageEnabled = true; mediaPlaybackRequiresUserGesture = false
+            javaScriptCanOpenWindowsAutomatically = false; setSupportMultipleWindows(false)   // popup block
+            setGeolocationEnabled(false); allowFileAccess = false; allowContentAccess = false
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            userAgentString = userAgentString.replace("; wv", "")
+            builtInZoomControls = true; displayZoomControls = false
+        }
+        CookieManager.getInstance().apply { setAcceptCookie(true); setAcceptThirdPartyCookies(web, false) }
+        web.setDownloadListener { u, ua, cd, mime, _ ->
+            val r = DownloadManager.Request(Uri.parse(u)).setMimeType(mime).addRequestHeader("User-Agent", ua)
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, URLUtil.guessFileName(u, cd, mime))
+            (getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(r)
+            Toast.makeText(this, "Downloading…", Toast.LENGTH_SHORT).show()
+        }
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? {
+                if (!r.isForMainFrame && AdBlock.isBlocked(r.url.host)) {
+                    AdBlock.blocked.incrementAndGet(); runOnUiThread { refreshShield() }
+                    return WebResourceResponse("text/plain", "utf-8", java.io.ByteArrayInputStream(ByteArray(0)))
+                }
+                return null
+            }
+            override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
+                val u = r.url
+                return when (u.scheme) {
+                    "http" -> { v.loadUrl(u.buildUpon().scheme("https").build().toString()); true } // HTTPS upgrade
+                    "https" -> if (r.isForMainFrame && AdBlock.isBlocked(u.host)) { Toast.makeText(this@MainActivity, "Blocked tracker site", Toast.LENGTH_SHORT).show(); true } else false
+                    else -> { try { startActivity(Intent(Intent.ACTION_VIEW, u)) } catch (_: Exception) {}; true }
+                }
+            }
+            override fun onPageStarted(v: WebView, u: String, f: Bitmap?) { url.setText(u); AdBlock.blocked.set(0); refreshShield() }
+            override fun onPageFinished(v: WebView, u: String) { if (AdBlock.enabled) v.evaluateJavascript(AdBlock.CSS_JS, null) }
+        }
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onProgressChanged(v: WebView, p: Int) { bar.progress = p; bar.visibility = if (p in 1..99) View.VISIBLE else View.GONE }
+            override fun onShowCustomView(v: View, cb: CustomViewCallback) {
+                customView = v; customCb = cb; root.addView(v, FrameLayout.LayoutParams(-1, -1))
+                window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            }
+            override fun onHideCustomView() {
+                customView?.let { root.removeView(it) }; customView = null; customCb?.onCustomViewHidden()
+                window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
+            }
+            override fun onPermissionRequest(r: PermissionRequest) { r.deny() }   // no camera/mic for sites
+        }
+        refreshShield()
+        web.loadUrl(intent?.data?.toString() ?: HOME)
+    }
+
+    private fun refreshShield() { shield.text = if (AdBlock.enabled) "🛡${AdBlock.blocked.get()}" else "🛡off"; shield.setTextColor(Color.parseColor(if (AdBlock.enabled) "#7CFFB2" else "#888888")) }
+    private fun hideKb() { (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(url.windowToken, 0); url.clearFocus() }
+
+    private fun go(q: String) {
+        val t = q.trim(); if (t.isEmpty()) return
+        val isUrl = !t.contains(' ') && (t.startsWith("http") || t.contains('.'))
+        web.loadUrl(if (isUrl) (if (t.startsWith("http")) t.replaceFirst("http://", "https://") else "https://$t") else SEARCH + Uri.encode(t))
+    }
+
+    private fun clearData() {
+        web.clearCache(true); web.clearHistory(); WebStorage.getInstance().deleteAllData()
+        CookieManager.getInstance().removeAllCookies(null); CookieManager.getInstance().flush()
+        Toast.makeText(this, "Cleared cookies, cache & site data", Toast.LENGTH_SHORT).show(); web.loadUrl(HOME)
+    }
+
+    @Deprecated("") override fun onBackPressed() {
+        when { customView != null -> web.webChromeClient?.onHideCustomView(); web.canGoBack() -> web.goBack(); else -> super.onBackPressed() }
+    }
+    override fun onPause() { super.onPause(); CookieManager.getInstance().flush() }
+}
