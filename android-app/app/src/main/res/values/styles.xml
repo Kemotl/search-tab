@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Kemo</string>
+    <string name="app_name">Vibe Arena</string>
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">#0b0818</item>
         <item name="android:statusBarColor">#0b0818</item>

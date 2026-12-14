@@ -53,7 +53,7 @@ class MainActivity : android.app.Activity() {
             startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))); return
         }
         val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-        val id = dm.enqueue(DownloadManager.Request(Uri.parse(u)).setTitle("Kemo update").setMimeType("application/vnd.android.package-archive")
+        val id = dm.enqueue(DownloadManager.Request(Uri.parse(u)).setTitle("Vibe Arena update").setMimeType("application/vnd.android.package-archive")
             .setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, "kemo-update.apk")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED))
         Toast.makeText(this, "Downloading update…", Toast.LENGTH_SHORT).show()

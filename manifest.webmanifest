@@ -1,6 +1,6 @@
 {
-  "name": "Kemo Search",
-  "short_name": "Kemo",
+  "name": "Vibe Arena",
+  "short_name": "Vibe Arena",
   "description": "Search, music with synced lyrics, focus timer.",
   "id": "/",
   "start_url": "/?source=pwa",
