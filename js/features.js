@@ -96,6 +96,10 @@ CFGTABS.more=['🎛 More',()=>[grp('Sharing'),el('p','cnote','Makes a picture of
  grp('Sync'),el('p','cnote','Merges your favorites, play counts and playlists between devices. Uses your GitHub token and a file in the repo, so anyone who can see the repo can see it.'),cbtn('☁ Sync now',async()=>{try{await cloudSync()}catch(e){toast('⚠️ '+(e.message||e))}}),
  grp('Fun'),tog('Click sounds','kemo_clicksnd'),el('p','cnote','Tip: the 😴 button next to ☁ is a sleep timer, and 🎨 Look has a new Gamer theme.')]];
 
+/* lock-screen / notification state for browsers (Brave, Chrome) */
+if('mediaSession' in navigator){const ms=navigator.mediaSession,ps=()=>{try{ms.playbackState=A.paused?'paused':'playing'}catch(e){}};
+ ['play','pause','ended','loadedmetadata'].forEach(e=>A.addEventListener(e,ps));let pt=0;
+ A.addEventListener('timeupdate',()=>{const n=Date.now();if(n-pt<1000||!isFinite(A.duration)||!A.duration)return;pt=n;try{ms.setPositionState({duration:A.duration,playbackRate:A.playbackRate||1,position:Math.min(A.currentTime,A.duration)})}catch(e){}})}
 /* ---------- Android app bridge: background audio notification ---------- */
 if(window.KemoApp&&KemoApp.nowPlaying){const rep=()=>{try{const t=TR[cur];KemoApp.nowPlaying(t?t.title:'',t?t.artist:'',!A.paused)}catch(e){}};
  ['play','pause','loadedmetadata'].forEach(e=>A.addEventListener(e,rep));

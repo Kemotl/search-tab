@@ -141,27 +141,39 @@ A.addEventListener('ended',()=>{pAcc=0;pDone=false});A.addEventListener('play',(
 const OFFC='kemo-songs',CANOFF='caches' in window&&window.isSecureContext;let OFFSET=new Set(),offBusy=false,offStop=false;
 const offUrl=t=>new URL(t.src||`${t.id}.mp3`,location.href).href,isOff=t=>OFFSET.has(offUrl(t));
 function offUI(){const t=TR[cur],b=$('#x-off');if(!b)return;if(!CANOFF){b.hidden=true;$('#off-all').hidden=true;return}
- if(!b.classList.contains('busy')){const sv=t&&isOff(t);b.classList.toggle('saved',!!sv);b.textContent=sv?'✓':'☁';b.title=sv?'Saved offline (tap to remove)':'Save this song for offline'}
+ {const u0=t&&offUrl(t),act=!!(u0&&typeof offAct!=='undefined'&&offAct.has(u0));b.classList.toggle('busy',act);if(act){b.textContent=Math.round(offAct.get(u0)*100)+'%'}else{const sv=t&&isOff(t);b.classList.toggle('saved',!!sv);b.textContent=sv?'✓':'☁';b.title=sv?'Saved offline (tap to remove)':'Save this song for offline'}}
  $('#off-clr').hidden=!OFFSET.size;try{if(FA==='__dl'&&!TR.some(isOff)){FA='';set('kemo_art','');renderList()}if(typeof barRender==='function')barRender()}catch(e){}$$('#x-list .pi').forEach(d=>{const tt=TR[+d.dataset.i];d.classList.toggle('noff',!!tt&&!isOff(tt))});document.body.classList.toggle('offline',!navigator.onLine)}
 async function offScan(){if(!CANOFF)return;try{const c=await caches.open(OFFC);OFFSET=new Set((await c.keys()).map(r=>r.url))}catch(e){}renderList();offUI()}
-async function offSave(t,onp){const u=offUrl(t),c=await caches.open(OFFC);if(await c.match(u)){OFFSET.add(u);return}
- const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const len=+r.headers.get('content-length')||0,rd=r.body.getReader(),ch=[];let got=0;
- for(;;){if(offStop){try{rd.cancel()}catch(e){}throw new Error('stopped')}const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;onp&&onp(len?got/len:0)}
- if(len&&got!==len)throw new Error('incomplete download');await c.put(u,new Response(new Blob(ch,{type:'audio/mpeg'}),{status:200,headers:{'Content-Type':'audio/mpeg','Content-Length':String(got)}}));OFFSET.add(u)}
+async function offSave(t,onp,stop){const u=offUrl(t),c=await caches.open(OFFC);if(await c.match(u)){OFFSET.add(u);return}
+ const chk=()=>{if(stop&&stop())throw new Error('stopped')};let total=0,blob;
+ try{const r=await fetch(u,{headers:{Range:'bytes=0-0'},cache:'no-store'});if(r.status===206){const m=/\/(\d+)\s*$/.exec(r.headers.get('content-range')||'');if(m)total=+m[1]}try{await r.arrayBuffer()}catch(e){}}catch(e){}
+ if(total>300000){const N=4,sz=Math.ceil(total/N),parts=new Array(N);let got=0;   /* 4 parallel pieces: much faster on slow mobile links */
+  await Promise.all(Array.from({length:N},async(_,k)=>{const a=k*sz,b=Math.min(total-1,a+sz-1);if(a>b){parts[k]=new Blob([]);return}
+   const r=await fetch(u,{headers:{Range:`bytes=${a}-${b}`},cache:'no-store'});if(r.status!==206)throw new Error('HTTP '+r.status);const rd=r.body.getReader(),ch=[];
+   for(;;){try{chk()}catch(e){try{rd.cancel()}catch(x){}throw e}const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;onp&&onp(got/total)}parts[k]=new Blob(ch)}));
+  blob=new Blob(parts,{type:'audio/mpeg'});if(blob.size!==total)throw new Error('incomplete download')}
+ else{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const len=+r.headers.get('content-length')||0,rd=r.body.getReader(),ch=[];let got=0;
+  for(;;){try{chk()}catch(e){try{rd.cancel()}catch(x){}throw e}const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;onp&&onp(len?got/len:0)}
+  if(len&&got!==len)throw new Error('incomplete download');blob=new Blob(ch,{type:'audio/mpeg'})}
+ await c.put(u,new Response(blob,{status:200,headers:{'Content-Type':'audio/mpeg','Content-Length':String(blob.size)}}));OFFSET.add(u)}
 async function offRemove(t){const c=await caches.open(OFFC);await c.delete(offUrl(t));OFFSET.delete(offUrl(t))}
 async function offPersist(){try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}}
-$('#x-off').onclick=async()=>{const t=TR[cur],b=$('#x-off');if(!t||offBusy)return;
+const offAct=new Map();   /* url -> progress, so several songs can download at the same time */
+$('#x-off').onclick=async()=>{const t=TR[cur],b=$('#x-off');if(!t)return;const u=offUrl(t);
  if(isOff(t)){await offRemove(t);toast('Removed from offline');renderList();offUI();return}
+ if(offAct.has(u)){toast('Already downloading this song');return}
  if(!navigator.onLine){toast('You are offline');return}
- offBusy=true;offStop=false;b.classList.add('busy');await offPersist();
- try{await offSave(t,p=>{b.textContent=Math.round(p*100)+'%'});toast('⬇ Saved for offline: '+t.title)}catch(e){toast('⚠️ Could not save: '+(e.message||e))}
- offBusy=false;b.classList.remove('busy');renderList();offUI()};
+ offAct.set(u,0);offUI();await offPersist();
+ try{await offSave(t,p=>{offAct.set(u,p);if(TR[cur]&&offUrl(TR[cur])===u)b.textContent=Math.round(p*100)+'%'});toast('⬇ Saved for offline: '+t.title)}catch(e){toast('⚠️ Could not save: '+(e.message||e))}
+ offAct.delete(u);renderList();offUI()};
 $('#off-all').onclick=async()=>{const B=$('#off-all');if(offBusy){offStop=true;return}if(!navigator.onLine){toast('You are offline');return}
- const L=pool().map(i=>TR[i]).filter(t=>!isOff(t));if(!L.length){toast('Everything in this list is already saved');return}
+ const L=pool().map(i=>TR[i]).filter(t=>!isOff(t)&&!offAct.has(offUrl(t)));if(!L.length){toast('Everything in this list is already saved');return}
  let est='';try{const e=await navigator.storage.estimate();est=' (free ≈ '+Math.round((e.quota-e.usage)/1048576)+' MB)'}catch(e){}
  if(!confirm('Save '+L.length+' songs for offline? About '+Math.round(L.length*5.2)+' MB'+est))return;
- offBusy=true;offStop=false;B.classList.add('busy');await offPersist();let n=0,fail=0;
- for(const t of L){if(offStop)break;B.textContent='⬇ '+n+'/'+L.length+' · tap to stop';try{await offSave(t,null);n++}catch(e){if(e.message==='stopped')break;fail++}}
+ offBusy=true;offStop=false;B.classList.add('busy');await offPersist();let n=0,fail=0,nx=0;const stop=()=>offStop;
+ const lab=()=>{B.textContent='⬇ '+n+'/'+L.length+' · tap to stop'};lab();
+ const worker=async()=>{for(;;){if(offStop)return;const t=L[nx++];if(!t)return;offAct.set(offUrl(t),0);try{await offSave(t,null,stop);n++}catch(e){if(e.message!=='stopped')fail++}offAct.delete(offUrl(t));lab();renderList();offUI()}};
+ await Promise.all([worker(),worker()]);   /* 2 songs at a time */
  offBusy=false;B.classList.remove('busy');B.textContent='⬇ Save list';toast(offStop?'Stopped. Saved '+n:'⬇ Saved '+n+' songs'+(fail?' ('+fail+' failed)':''));offStop=false;renderList();offUI()};
 $('#off-clr').onclick=async()=>{if(!confirm('Delete all '+OFFSET.size+' offline songs from this device?'))return;try{await caches.delete(OFFC)}catch(e){}OFFSET=new Set();toast('Offline songs removed');renderList();offUI()};
 window.addEventListener('online',offUI);window.addEventListener('offline',()=>{offUI();toast('📴 Offline: saved songs still play')});
