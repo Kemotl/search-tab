@@ -37,13 +37,13 @@ swipeNav($('#lyrics-box'),e=>document.body.classList.contains('lyrfull')&&!e.tar
 ['play','pause','loadedmetadata'].forEach(ev=>A.addEventListener(ev,miniUI));
 $('#x-pl').onclick=()=>$('#player').classList.toggle('pl-open');
 function pickRender(){const B=$('#x-pk-list');if(!B)return;B.textContent='';const mk=(v,n,c,ini)=>{const b=document.createElement('button');b.className='pk'+(v===FA?' on':'');b.dataset.a=v;const a=document.createElement('span');a.className='pkav';if(ini)a.textContent=ini;else avFill(a,v);const m=document.createElement('span');m.className='nm';m.dir='auto';m.textContent=n;const sm=document.createElement('small');sm.textContent=c+(c===1?' song':' songs');m.append(sm);const g=document.createElement('span');g.className='go';g.textContent='›';b.append(a,m,g);B.append(b)};
- mk('','All songs',TR.length,'♪');if(OFFSET.size)mk('__dl','Downloads',TR.filter(isOff).length,'⬇');tileList().forEach(x=>mk(x.name,x.name,x.count,''))}
+ mk('','All songs',TR.length,'♪');if(OFFSET.size)mk('__dl','Downloads',TR.filter(isOff).length,'⬇');{const Q=LS('kemo_pls',{})||{};Object.keys(Q).forEach(n=>mk('__pl:'+n,n,Q[n].length,'📑'))}tileList().forEach(x=>mk(x.name,x.name,x.count,''))}
 function pickOpen(){if(innerWidth>760)return;pickRender();$('#player').classList.add('picking')}
 $('#x-pl').addEventListener('click',()=>{if($('#player').classList.contains('pl-open'))pickOpen();else $('#player').classList.remove('picking')});
 $('#x-pk-list').onclick=e=>{const b=e.target.closest('.pk');if(!b)return;FA=b.dataset.a;set('kemo_art',FA);artsRender();renderList();$('#player').classList.remove('picking');const p=$('#x-list .pi.active');if(p)$('#x-list').scrollTop=Math.max(0,p.offsetTop-60)};
 $('#x-back').onclick=pickOpen;
 
-{const _ar=artsRender;artsRender=function(){_ar();if(FA&&FA!=='__dl'&&!tileList().some(x=>x.name.toLowerCase()===FA.toLowerCase())){FA='';set('kemo_art','')}barRender()}}
+{const _ar=artsRender;artsRender=function(){_ar();if(FA&&!FA.startsWith('__')&&!tileList().some(x=>x.name.toLowerCase()===FA.toLowerCase())){FA='';set('kemo_art','')}barRender()}}
 $('#ab-list').onclick=e=>{const b=e.target.closest('.ab');if(!b)return;FA=b.dataset.a;set('kemo_art',FA);artsRender();renderList();const p=$('#x-list .pi.active');if(p)$('#x-list').scrollTop=Math.max(0,p.offsetTop-60)};
 barRender();
 $('#ap-go').onclick=async()=>{const name=$('#ap-sel').value,f=$('#ap-file').files[0],st=$('#ap-st'),b=$('#ap-go');

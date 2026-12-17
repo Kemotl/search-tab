@@ -720,3 +720,15 @@ html[data-perf=fast] .fv{background:rgba(48,40,96,.9)}
 body.offline .pi.noff{opacity:.35}
 body.offline #off-all{display:none}
 #off-all.busy{background:var(--a);color:#fff}
+/* features: sleep timer, playlists, lyric search */
+#x-sleep,#x-pls{color:#fff;min-width:42px}
+#x-sleep.saved{color:#7dffb0;font-size:.75rem}
+#lq-panel{margin:8px 0}
+#lq-panel input{width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:var(--fg);font:inherit}
+#lq-out{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:240px;overflow:auto}
+#lq-out .lq{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;text-transform:none;height:auto;padding:8px 12px;border-radius:12px}
+#lq-out .lq small{opacity:.75;font-weight:400}
+#pls-ov{position:fixed;inset:0;z-index:9800;background:rgba(5,3,14,.7);display:grid;place-items:center;padding:16px}
+#pls-ov[hidden]{display:none}
+.pls-box{width:min(420px,100%);max-height:80vh;overflow:auto;padding:16px;border-radius:20px;background:rgba(20,12,48,.92);border:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;gap:8px}
+.pls-row{display:flex;gap:6px}.pls-row .main{flex:1;text-align:start}
