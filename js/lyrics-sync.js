@@ -43,10 +43,11 @@ $('#as-go').onclick=async()=>{const fs=[...$('#as-file').files],a=$('#as-artist'
  try{let id0=Math.max(0,...TR.map(t=>+t.id||0),...PUB.tracks.map(t=>+t.id||0));const items=fs.map((f,i)=>({f,n:ns[i],a:as[i],id:id0+i+1,file:(id0+i+1)+'.mp3'}));
   const br='main';st.textContent='⏳ Preparing…';
   const ref=await ghj(await ghx('GET','git/ref/heads/'+br)),head=ref.object.sha,hc=await ghj(await ghx('GET','git/commits/'+head));
-  const entries=[];
-  for(let i=0;i<items.length;i++){const it=items[i];st.textContent='⏳ Uploading '+(i+1)+'/'+items.length+': '+it.n;
+  const entries=new Array(items.length);let done=0,nx=0;st.textContent='⏳ Uploading 0/'+items.length+'…';
+  const work=async()=>{for(;;){const i=nx++;if(i>=items.length)return;const it=items[i];
    const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>no(new Error('Cannot read '+it.f.name));r.readAsDataURL(it.f)});
-   const bl=await ghj(await ghx('POST','git/blobs',{content:b64,encoding:'base64'}));entries.push({path:it.file,mode:'100644',type:'blob',sha:bl.sha})}
+   const bl=await ghj(await ghx('POST','git/blobs',{content:b64,encoding:'base64'}));entries[i]={path:it.file,mode:'100644',type:'blob',sha:bl.sha};done++;st.textContent='⏳ Uploaded '+done+'/'+items.length}};
+  await Promise.all([work(),work(),work()]);
   st.textContent='⏳ Registering…';
   let data={v:1,lyrics:{},sync:{},titles:{}};const g=await ghx('GET','contents/lyrics.json?ref='+br);
   if(g.status===200){try{data=JSON.parse(fromB64((await g.json()).content))}catch(e){}}else if(g.status!==404)throw new Error(await ghMsg(g));

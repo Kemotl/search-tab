@@ -95,4 +95,9 @@ CFGTABS.more=['🎛 More',()=>[grp('Sharing'),el('p','cnote','Makes a picture of
  grp('Offline'),el('p','cnote','On Wi-Fi, saves your favorite songs (the ones you play a lot) for offline listening. Works on Android Chrome and the app.'),tog('Auto-save favorites on Wi-Fi','kemo_autowifi'),cbtn('⬇ Save favorites now',()=>saveFavs(true)),
  grp('Sync'),el('p','cnote','Merges your favorites, play counts and playlists between devices. Uses your GitHub token and a file in the repo, so anyone who can see the repo can see it.'),cbtn('☁ Sync now',async()=>{try{await cloudSync()}catch(e){toast('⚠️ '+(e.message||e))}}),
  grp('Fun'),tog('Click sounds','kemo_clicksnd'),el('p','cnote','Tip: the 😴 button next to ☁ is a sleep timer, and 🎨 Look has a new Gamer theme.')]];
+
+/* ---------- Android app bridge: background audio notification ---------- */
+if(window.KemoApp&&KemoApp.nowPlaying){const rep=()=>{try{const t=TR[cur];KemoApp.nowPlaying(t?t.title:'',t?t.artist:'',!A.paused)}catch(e){}};
+ ['play','pause','loadedmetadata'].forEach(e=>A.addEventListener(e,rep));
+ window.KemoMedia=c=>{if(c==='play')doPlay();else if(c==='pause')A.pause();else if(c==='next')next(false);else if(c==='prev')prev()}}
 })();

@@ -24,8 +24,20 @@ class MainActivity : android.app.Activity() {
     private fun myCode(): Int = @Suppress("DEPRECATION") packageManager.getPackageInfo(packageName, 0).versionCode
 
     inner class Bridge {
-        private fun official() = Uri.parse(web.url ?: "").host == "kemo-search.vercel.app"
+        private fun official() = Uri.parse(tabs.firstOrNull()?.url ?: "").host == OFFICIAL
         @JavascriptInterface fun version(): String = @Suppress("DEPRECATION") packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+        @JavascriptInterface fun nowPlaying(t: String, a: String, p: Boolean) {
+            if (!official()) return
+            runOnUiThread {
+                if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
+                val s = MediaService.inst
+                if (s != null) s.update(t, a, p) else if (p) try {
+                    val i = Intent(this@MainActivity, MediaService::class.java).putExtra("t", t).putExtra("a", a).putExtra("p", p)
+                    if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
+                } catch (_: Exception) {}
+            }
+        }
         @JavascriptInterface fun checkUpdate() { if (official()) checkForUpdate(true) }
     }
 
@@ -106,23 +118,41 @@ class MainActivity : android.app.Activity() {
                 refreshShield(); web.reload()
             }
         }
-        top.addView(btn("🏠") { web.loadUrl(HOME) })
+        top.addView(btn("🏠") { if (tabs.size > 0 && web !== tabs[0]) showTab(0) else web.loadUrl(HOME) })
         top.addView(url, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         top.addView(shield)
         top.addView(btn("⟳") { web.reload() })
         bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100; visibility = View.GONE }
-        web = WebView(this)
+        holder = FrameLayout(this)
         val nav = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(dp(4), dp(2), dp(4), dp(2)) }
         nav.addView(btn("‹") { if (web.canGoBack()) web.goBack() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         nav.addView(btn("›") { if (web.canGoForward()) web.goForward() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        tabBtn = btn("🗂1") { tabsDialog() }; nav.addView(tabBtn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         nav.addView(btn("⤴") { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, web.url), null)) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         nav.addView(btn("🧹") { clearData() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         col.addView(top); col.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3)))
-        col.addView(web, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)); col.addView(nav)
+        col.addView(holder, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)); col.addView(nav)
         topBar = top; navBar = nav
         root.addView(col, FrameLayout.LayoutParams(-1, -1)); setContentView(root)
 
-        web.settings.apply {
+        setChrome(false)
+        refreshShield()
+        checkForUpdate(false)
+        val first = makeWeb(); tabs.add(first); showTab(0); first.loadUrl(HOME)
+        intent?.data?.toString()?.let { if (Uri.parse(it).host != OFFICIAL) newTab(it) }
+        val f = android.content.IntentFilter(MediaService.ACTION)
+        if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(mediaRx, f, Context.RECEIVER_NOT_EXPORTED) else registerReceiver(mediaRx, f)
+    }
+
+    private val tabs = mutableListOf<WebView>()
+    private lateinit var holder: FrameLayout
+    private lateinit var tabBtn: TextView
+    private val OFFICIAL = "kemo-search.vercel.app"
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun makeWeb(): WebView {
+        val w = WebView(this)
+        w.settings.apply {
             javaScriptEnabled = true; domStorageEnabled = true; mediaPlaybackRequiresUserGesture = false
             javaScriptCanOpenWindowsAutomatically = false; setSupportMultipleWindows(false)   // popup block
             setGeolocationEnabled(false); allowFileAccess = false; allowContentAccess = false
@@ -130,15 +160,15 @@ class MainActivity : android.app.Activity() {
             userAgentString = userAgentString.replace("; wv", "")
             builtInZoomControls = true; displayZoomControls = false
         }
-        CookieManager.getInstance().apply { setAcceptCookie(true); setAcceptThirdPartyCookies(web, false) }
-        web.setDownloadListener { u, ua, cd, mime, _ ->
+        CookieManager.getInstance().apply { setAcceptCookie(true); setAcceptThirdPartyCookies(w, false) }
+        w.setDownloadListener { u, ua, cd, mime, _ ->
             val r = DownloadManager.Request(Uri.parse(u)).setMimeType(mime).addRequestHeader("User-Agent", ua)
                 .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                 .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, URLUtil.guessFileName(u, cd, mime))
             (getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(r)
             Toast.makeText(this, "Downloading…", Toast.LENGTH_SHORT).show()
         }
-        web.webViewClient = object : WebViewClient() {
+        w.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? {
                 if (!r.isForMainFrame && AdBlock.isBlocked(r.url.host)) {
                     AdBlock.blocked.incrementAndGet(); runOnUiThread { refreshShield() }
@@ -150,15 +180,15 @@ class MainActivity : android.app.Activity() {
                 val u = r.url
                 return when (u.scheme) {
                     "http" -> { v.loadUrl(u.buildUpon().scheme("https").build().toString()); true } // HTTPS upgrade
-                    "https" -> if (r.isForMainFrame && AdBlock.isBlocked(u.host)) { Toast.makeText(this@MainActivity, "Blocked tracker site", Toast.LENGTH_SHORT).show(); true } else false
+                    "https" -> if (r.isForMainFrame && v === tabs.firstOrNull() && u.host != OFFICIAL && !AdBlock.isBlocked(u.host)) { newTab(u.toString()); true } else if (r.isForMainFrame && AdBlock.isBlocked(u.host)) { Toast.makeText(this@MainActivity, "Blocked tracker site", Toast.LENGTH_SHORT).show(); true } else false
                     else -> { try { startActivity(Intent(Intent.ACTION_VIEW, u)) } catch (_: Exception) {}; true }
                 }
             }
-            override fun onPageStarted(v: WebView, u: String, f: Bitmap?) { setChrome(Uri.parse(u).host != "kemo-search.vercel.app"); url.setText(u); AdBlock.blocked.set(0); refreshShield() }
+            override fun onPageStarted(v: WebView, u: String, f: Bitmap?) { if (v === web) { setChrome(Uri.parse(u).host != OFFICIAL); url.setText(u); AdBlock.blocked.set(0); refreshShield() } }
             override fun onPageFinished(v: WebView, u: String) { if (AdBlock.enabled) v.evaluateJavascript(AdBlock.CSS_JS, null) }
         }
-        web.webChromeClient = object : WebChromeClient() {
-            override fun onProgressChanged(v: WebView, p: Int) { bar.progress = p; bar.visibility = if (p in 1..99) View.VISIBLE else View.GONE }
+        w.webChromeClient = object : WebChromeClient() {
+            override fun onProgressChanged(v: WebView, p: Int) { if (v === web) { bar.progress = p; bar.visibility = if (p in 1..99) View.VISIBLE else View.GONE } }
             override fun onShowCustomView(v: View, cb: CustomViewCallback) {
                 customView = v; customCb = cb; root.addView(v, FrameLayout.LayoutParams(-1, -1))
                 window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
@@ -169,11 +199,28 @@ class MainActivity : android.app.Activity() {
             }
             override fun onPermissionRequest(r: PermissionRequest) { r.deny() }   // no camera/mic for sites
         }
-        setChrome(false)
-        web.addJavascriptInterface(Bridge(), "KemoApp")
-        refreshShield()
-        checkForUpdate(false)
-        web.loadUrl(intent?.data?.toString() ?: HOME)
+        if (tabs.isEmpty()) w.addJavascriptInterface(Bridge(), "KemoApp")   // only the app tab gets the bridge
+        return w
+    }
+
+    private fun showTab(i: Int) {
+        holder.removeAllViews(); web = tabs[i]; holder.addView(web, FrameLayout.LayoutParams(-1, -1))
+        url.setText(web.url ?: ""); setChrome(Uri.parse(web.url ?: HOME).host != OFFICIAL); tabBtn.text = "🗂${tabs.size}"
+    }
+    private fun newTab(u: String) { val w = makeWeb(); tabs.add(w); showTab(tabs.size - 1); w.loadUrl(u) }
+    private fun closeTab(i: Int) {
+        if (i == 0) { web.loadUrl(HOME); return }
+        val w = tabs.removeAt(i); w.destroy(); showTab(minOf(i, tabs.size - 1).coerceAtLeast(0))
+    }
+    private fun tabsDialog() {
+        val names = tabs.mapIndexed { i, w -> (if (i == 0) "🏠 Vibe Arena" else (w.title?.takeIf { it.isNotBlank() } ?: w.url ?: "New tab")) + (if (w === web) "  •" else "") }.toTypedArray()
+        android.app.AlertDialog.Builder(this).setTitle("Tabs").setItems(names) { _, i -> showTab(i) }
+            .setPositiveButton("＋ New tab") { _, _ -> newTab("https://search.brave.com") }
+            .setNegativeButton("Close this tab") { _, _ -> closeTab(tabs.indexOf(web)) }.setNeutralButton("Cancel", null).show()
+    }
+
+    private val mediaRx = object : android.content.BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) { tabs.firstOrNull()?.evaluateJavascript("window.KemoMedia&&KemoMedia('${i.getStringExtra("cmd")}')", null) }
     }
 
     /** App mode: on our own site no browser bars at all. Bars appear only on outside websites. */
@@ -188,13 +235,14 @@ class MainActivity : android.app.Activity() {
     }
 
     private fun clearData() {
-        web.clearCache(true); web.clearHistory(); WebStorage.getInstance().deleteAllData()
+        web.clearCache(true); web.clearHistory()
         CookieManager.getInstance().removeAllCookies(null); CookieManager.getInstance().flush()
-        Toast.makeText(this, "Cleared cookies, cache & site data", Toast.LENGTH_SHORT).show(); web.loadUrl(HOME)
+        Toast.makeText(this, "Cleared cookies, cache & history", Toast.LENGTH_SHORT).show(); web.loadUrl(HOME)
     }
 
     @Deprecated("") override fun onBackPressed() {
-        when { customView != null -> web.webChromeClient?.onHideCustomView(); web.canGoBack() -> web.goBack(); else -> super.onBackPressed() }
+        when { customView != null -> web.webChromeClient?.onHideCustomView(); web.canGoBack() -> web.goBack(); web !== tabs[0] -> closeTab(tabs.indexOf(web)); else -> super.onBackPressed() }
     }
+    override fun onDestroy() { try { unregisterReceiver(mediaRx) } catch (_: Exception) {}; stopService(Intent(this, MediaService::class.java)); super.onDestroy() }
     override fun onPause() { super.onPause(); CookieManager.getInstance().flush() }
 }
