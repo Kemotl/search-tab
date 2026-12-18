@@ -733,4 +733,9 @@ body.offline #off-all{display:none}
 .pls-box{width:min(420px,100%);max-height:80vh;overflow:auto;padding:16px;border-radius:20px;background:rgba(20,12,48,.92);border:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;gap:8px}
 .pls-row{display:flex;gap:6px}.pls-row .main{flex:1;text-align:start}
 /* offline saving, sleep timer and playlists are phone-only (the PC page needs internet to open anyway) */
-@media(min-width:761px){#x-off,#x-sleep,#x-pls,#off-all,#off-clr,.ab[data-a="__dl"],.ab[data-a^="__pl:"]{display:none!important}}
+@media(min-width:761px){#x-off,#off-all,#off-clr,.more-row.phone-only,.ab[data-a="__dl"]{display:none!important}}
+#x-more{color:#fff;font-weight:700;font-size:1.2rem}
+#more-ov{position:fixed;inset:0;z-index:9800;background:rgba(5,3,14,.7);display:grid;place-items:center;padding:16px}
+#more-ov[hidden]{display:none}
+.more-row{align-items:center;gap:12px}.more-row .mlab{flex:1}
+#x-pls{margin:8px 0;align-self:flex-start}

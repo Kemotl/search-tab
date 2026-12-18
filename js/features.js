@@ -33,7 +33,7 @@ function lqRun(){const q=norm($('#lq-in').value.trim()),O=$('#lq-out');O.textCon
  if(!n)O.append(el('small','mute','No match'))}
 
 /* ---------- playlists ---------- */
-const pb=el('button','','📑');pb.id='x-pls';pb.title='Playlists';pb.setAttribute('aria-label','Playlists');sb.after(pb);
+const pb=el('button','sm','📑 Playlists');pb.id='x-pls';pb.title='Playlists';pb.setAttribute('aria-label','Playlists');$('#x-list').after(pb);
 const ov=el('div','');ov.id='pls-ov';ov.hidden=true;document.body.append(ov);
 ov.onclick=e=>{if(e.target===ov)ov.hidden=true};
 function plsOpen(){const P=plsGet(),t=TR[cur];ov.textContent='';const box=el('div','pls-box');box.append(el('h3','','📑 Playlists'));
@@ -46,6 +46,16 @@ function plsOpen(){const P=plsGet(),t=TR[cur];ov.textContent='';const box=el('di
  const nw=el('button','sm gold','➕ New playlist');nw.onclick=async()=>{ov.hidden=true;const v=((await ask('Playlist name',''))||'').trim();if(!v){plsOpen();return}const Q=plsGet();if(!Q[v])Q[v]=t?[t.id]:[];plsSet(Q);artsRender();plsOpen()};
  const cl=el('button','sm','Close');cl.onclick=()=>{ov.hidden=true};box.append(nw,cl);ov.append(box);ov.hidden=false}
 pb.onclick=plsOpen;
+
+/* ---------- "⋯ More" menu: keeps the player controls simple ---------- */
+const mb=el('button','','⋯');mb.id='x-more';mb.title='More options';mb.setAttribute('aria-label','More options');$('#x-fav').after(mb);
+const mo=el('div','');mo.id='more-ov';mo.hidden=true;document.body.append(mo);
+const mbox=el('div','pls-box');mbox.append(el('h3','','⋯ More options'));
+const mrow=(btn,label,cls)=>{const r=el('div','pls-row more-row'+(cls?' '+cls:''));r.append(btn,el('span','mlab',label));return r};
+mbox.append(mrow($('#x-off'),'Save this song for offline','phone-only'),mrow(sb,'Sleep timer (tap to change)'));
+const mcl=el('button','sm','Close');mbox.append(mcl);mo.append(mbox);
+mb.onclick=()=>{mo.hidden=false};mcl.onclick=()=>{mo.hidden=true};mo.onclick=e=>{if(e.target===mo)mo.hidden=true};
+
 
 /* ---------- weekly share image ---------- */
 function weekData(){const c=Date.now()-7*864e5,rows=[];TR.forEach(t=>{const n=(PLAYS[t.id]||[]).filter(x=>x>c).length;if(n)rows.push({t,n})});rows.sort((a,b)=>b.n-a.n);
