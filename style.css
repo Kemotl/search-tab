@@ -732,3 +732,5 @@ body.offline #off-all{display:none}
 #pls-ov[hidden]{display:none}
 .pls-box{width:min(420px,100%);max-height:80vh;overflow:auto;padding:16px;border-radius:20px;background:rgba(20,12,48,.92);border:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;gap:8px}
 .pls-row{display:flex;gap:6px}.pls-row .main{flex:1;text-align:start}
+/* offline saving, sleep timer and playlists are phone-only (the PC page needs internet to open anyway) */
+@media(min-width:761px){#x-off,#x-sleep,#x-pls,#off-all,#off-clr,.ab[data-a="__dl"],.ab[data-a^="__pl:"]{display:none!important}}
