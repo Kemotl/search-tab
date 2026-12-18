@@ -124,3 +124,11 @@ const ap=()=>{const off=!navigator.onLine;if(off===R.classList.contains('lite'))
  else if(prev&&innerWidth<=760){setTab(prev);prev=null}
  try{toast(off?'📴 Offline: music only':'🌐 Back online: everything is back')}catch(e){}};
 addEventListener('offline',ap);addEventListener('online',ap);if(!navigator.onLine)setTimeout(ap,0)})();
+/* Offline / app start: open straight on Music + Downloads (Spotify-like) */
+(()=>{let prevFA=null;
+const dl=()=>{if(typeof OFFSET==='undefined'||!OFFSET.size)return false;if(FA!=='__dl'){FA='__dl';set('kemo_art',FA);artsRender();renderList()}return true};
+const tryDl=(n)=>{if(dl())return;if(n>0)setTimeout(()=>tryDl(n-1),500)};
+addEventListener('offline',()=>{prevFA=FA==='__dl'?prevFA:FA;tryDl(12)});
+addEventListener('online',()=>{if(prevFA!==null){FA=prevFA;prevFA=null;set('kemo_art',FA);try{artsRender();renderList()}catch(e){}}});
+if(!navigator.onLine){prevFA=FA==='__dl'?'':FA;tryDl(12)}
+else if(window.KemoApp&&innerWidth<=760){let n=12;const t=setInterval(()=>{if(OFFSET.size){clearInterval(t);if(!window.__noDl0){try{setTab('music')}catch(e){}dl()}}else if(--n<=0)clearInterval(t)},500)}})();

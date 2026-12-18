@@ -176,7 +176,7 @@ $('#off-all').onclick=async()=>{const B=$('#off-all');if(offBusy){offStop=true;r
  await Promise.all([worker(),worker()]);   /* 2 songs at a time */
  offBusy=false;B.classList.remove('busy');B.textContent='⬇ Save list';toast(offStop?'Stopped. Saved '+n:'⬇ Saved '+n+' songs'+(fail?' ('+fail+' failed)':''));offStop=false;renderList();offUI()};
 $('#off-clr').onclick=async()=>{if(!confirm('Delete all '+OFFSET.size+' offline songs from this device?'))return;try{await caches.delete(OFFC)}catch(e){}OFFSET=new Set();toast('Offline songs removed');renderList();offUI()};
-window.addEventListener('online',offUI);window.addEventListener('offline',()=>{offUI();toast('📴 Offline: saved songs still play')});
+window.addEventListener('online',offUI);window.addEventListener('offline',offUI);
 A.addEventListener('error',()=>{const t=TR[cur];if(t&&!navigator.onLine&&!isOff(t))toast('📴 This song is not saved offline')});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 setTimeout(offScan,0);
