@@ -115,3 +115,5 @@ if(window.KemoApp&&KemoApp.nowPlaying){const rep=()=>{try{const t=TR[cur];KemoAp
  ['play','pause','loadedmetadata'].forEach(e=>A.addEventListener(e,rep));
  window.KemoMedia=c=>{if(c==='play')doPlay();else if(c==='pause')A.pause();else if(c==='next')next(false);else if(c==='prev')prev()}}
 })();
+/* PC: F toggles fullscreen lyrics, Esc exits */
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,[contenteditable]'))return;const b=document.body;if(e.key==='Escape'&&b.classList.contains('lyrfull')){b.classList.remove('lyrfull');window.lyNoAuto=true}else if(e.key.toLowerCase()==='f'&&innerWidth>760&&!document.querySelector('.modal.in')){$('#lyr-full').click()}});
