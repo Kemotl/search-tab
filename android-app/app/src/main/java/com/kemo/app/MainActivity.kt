@@ -24,7 +24,7 @@ class MainActivity : android.app.Activity() {
     private fun myCode(): Int = @Suppress("DEPRECATION") packageManager.getPackageInfo(packageName, 0).versionCode
 
     inner class Bridge {
-        private fun official() = Uri.parse(tabs.firstOrNull()?.url ?: "").host == OFFICIAL
+        private fun official() = mainOfficial
         @JavascriptInterface fun version(): String = @Suppress("DEPRECATION") packageManager.getPackageInfo(packageName, 0).versionName ?: ""
         @JavascriptInterface fun nowPlaying(t: String, a: String, p: Boolean) {
             if (!official()) return
@@ -144,6 +144,7 @@ class MainActivity : android.app.Activity() {
         if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(mediaRx, f, Context.RECEIVER_NOT_EXPORTED) else registerReceiver(mediaRx, f)
     }
 
+    @Volatile private var mainOfficial = true
     private val tabs = mutableListOf<WebView>()
     private lateinit var holder: FrameLayout
     private lateinit var tabBtn: TextView
@@ -184,7 +185,7 @@ class MainActivity : android.app.Activity() {
                     else -> { try { startActivity(Intent(Intent.ACTION_VIEW, u)) } catch (_: Exception) {}; true }
                 }
             }
-            override fun onPageStarted(v: WebView, u: String, f: Bitmap?) { if (v === web) { setChrome(Uri.parse(u).host != OFFICIAL); url.setText(u); AdBlock.blocked.set(0); refreshShield() } }
+            override fun onPageStarted(v: WebView, u: String, f: Bitmap?) { if (v === tabs.firstOrNull()) mainOfficial = Uri.parse(u).host == OFFICIAL; if (v === web) { setChrome(Uri.parse(u).host != OFFICIAL); url.setText(u); AdBlock.blocked.set(0); refreshShield() } }
             override fun onPageFinished(v: WebView, u: String) { if (AdBlock.enabled) v.evaluateJavascript(AdBlock.CSS_JS, null) }
         }
         w.webChromeClient = object : WebChromeClient() {
