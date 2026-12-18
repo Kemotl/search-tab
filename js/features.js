@@ -117,3 +117,10 @@ if(window.KemoApp&&KemoApp.nowPlaying){const rep=()=>{try{const t=TR[cur];KemoAp
 })();
 /* PC: F toggles fullscreen lyrics, Esc exits */
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,[contenteditable]'))return;const b=document.body;if(e.key==='Escape'&&b.classList.contains('lyrfull')){b.classList.remove('lyrfull');window.lyNoAuto=true}else if(e.key.toLowerCase()==='f'&&innerWidth>760&&!document.querySelector('.modal.in')){$('#lyr-full').click()}});
+/* Offline = music-only lite mode; back online = everything returns */
+(()=>{const R=document.documentElement;let prev=null;
+const ap=()=>{const off=!navigator.onLine;if(off===R.classList.contains('lite'))return;R.classList.toggle('lite',off);
+ if(off){prev=document.body.dataset.tab;if(innerWidth<=760&&prev!=='music'&&prev!=='focus')setTab('music');if(document.body.classList.contains('ytmode'))try{$('#yt-box').hidden=true;document.body.classList.remove('ytmode')}catch(e){}}
+ else if(prev&&innerWidth<=760){setTab(prev);prev=null}
+ try{toast(off?'📴 Offline: music only':'🌐 Back online: everything is back')}catch(e){}};
+addEventListener('offline',ap);addEventListener('online',ap);if(!navigator.onLine)setTimeout(ap,0)})();
