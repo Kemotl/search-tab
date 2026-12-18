@@ -747,3 +747,10 @@ html[data-perf="quality"] nav.top :is(button,a):not(.brand),html[data-perf="qual
 @media(hover:hover){html[data-perf="quality"] nav.top :is(button,a):not(.brand):hover,html[data-perf="quality"] .ab:hover{transform:translateY(-5px) scale(1.07);filter:brightness(1.18) saturate(1.2);box-shadow:0 10px 24px -8px var(--a,#8d76ff),0 0 16px 1px var(--a,#8d76ff),inset 0 0 12px rgba(255,255,255,.12);z-index:3}}
 @media(hover:none){html[data-perf="quality"] nav.top :is(button,a):not(.brand):active,html[data-perf="quality"] .ab:active,html[data-perf="quality"] .pk:active{transform:translateY(-3px) scale(1.05);filter:brightness(1.18);box-shadow:0 0 16px 1px var(--a,#8d76ff)}
  html[data-perf="quality"] nav.top :is(button,a),html[data-perf="quality"] .pk{transition:transform .2s,box-shadow .2s,filter .2s}}
+
+/* performance tiers: Quality = every animation. Balanced = no heavy ones (floating glow, drifting background). Fast = only the play button and playing-song bar move. */
+html[data-perf=balanced] .blobs i,html[data-perf=balanced] #bg-grad i{animation:none;will-change:auto}
+html[data-perf=fast] .av,html[data-perf=fast] .av img,html[data-perf=fast] .hero>.av,html[data-perf=fast] #clock,html[data-perf=fast] #streak-badge{animation:none!important}
+html[data-perf=fast] #bg-grad i,html[data-perf=fast] .blobs i{animation:none;will-change:auto}
+html[data-perf=fast]:not(.rm) #player.playing #x-play{animation:pp 1.5s ease-out infinite}
+html[data-perf=fast]:not(.rm) #player.playing .pi.active{animation:bar 1.4s ease-in-out infinite}

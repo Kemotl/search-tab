@@ -178,8 +178,9 @@ $('#psb').onclick=()=>{sync();openM('ps-modal')};
 /* ============ 14. PERFORMANCE LAB ============ */
 (()=>{
 const LV=['quality','balanced','fast'],PFS=[{n:64,half:0,tr:40,v:1,vid:1},{n:12,half:1,tr:70,v:2,vid:1},{n:0,half:1,tr:110,v:3,vid:0}];
-const DESC={auto:'Tests this device at start, and lowers the level by itself if it stutters.',quality:'Everything on: video, particles, full glass blur.',balanced:'Fewer particles, blur only on bars and windows. Same animations.',fast:'Still background, no blur or particles. Same animations, much smoother.'};
+const DESC={auto:'Tests this device at start, picks Quality, Balanced or Fast for it, and lowers the level by itself if it stutters.',quality:'Everything on: video, particles, floating glow, drifting background, full glass blur and every animation.',balanced:'About half the animations: no floating glow or drifting background, fewer particles, blur only on bars and windows.',fast:'Almost no animation: still background, no blur or particles. Only the play button and the playing song bar move.'};
 if(!get('kemo_pm2')){set('kemo_pm2','1');set('perf','balanced');set('kemo_drop','0')}
+if(!get('kemo_pm3')){set('kemo_pm3','1');set('perf','auto');set('kemo_drop','0')}   /* choose by device power */
 let mode=get('perf')||'balanced',lvl=0,drop=0,bench=LS('bench',null),benching=0;drop=Math.min(2,+get('kemo_drop')||0);
 const heur=()=>((navigator.hardwareConcurrency||4)<=4||(navigator.deviceMemory||8)<=4||!FINE)?1:0;
 const eff=()=>mode==='auto'?(bench?(bench.score>=(FINE?6000:7000)?0:bench.score>=(FINE?3000:2600)?1:2):heur()):LV.indexOf(mode);
