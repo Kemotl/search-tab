@@ -132,3 +132,5 @@ addEventListener('offline',()=>{prevFA=FA==='__dl'?prevFA:FA;tryDl(12)});
 addEventListener('online',()=>{if(prevFA!==null){FA=prevFA;prevFA=null;set('kemo_art',FA);try{artsRender();renderList()}catch(e){}}});
 if(!navigator.onLine){prevFA=FA==='__dl'?'':FA;tryDl(12)}
 else if(window.KemoApp&&innerWidth<=760){let n=12;const t=setInterval(()=>{if(OFFSET.size){clearInterval(t);if(!window.__noDl0){try{setTab('music')}catch(e){}dl()}}else if(--n<=0)clearInterval(t)},500)}})();
+/* Android WebView often skips online/offline events: poll navigator.onLine and fire them ourselves */
+(()=>{let last=navigator.onLine;setInterval(()=>{const now=navigator.onLine;if(now!==last){last=now;dispatchEvent(new Event(now?'online':'offline'))}},1200);addEventListener('online',()=>last=true);addEventListener('offline',()=>last=false)})();
