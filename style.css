@@ -764,3 +764,6 @@ body.lyrfull #lyrics-text{height:auto;flex:1;min-height:0}body.lyrfull #vis{disp
 /* offline lite: music only (+ settings, timers) */
 html.lite .hero,html.lite #yt-box,html.lite #yt-on,html.lite #toggle-ai-btn,html.lite #admin-panel-btn,html.lite #dock-ai,html.lite #dock button[data-tab=home],html.lite nav.top .tools>:not(#cfgb),html.lite #hud-ai,html.lite .foot{display:none!important}
 html.lite nav.top .tools #cfgb{display:inline-flex!important}
+.fv .pkav.cv{border-radius:10px;background-size:cover;background-position:center;width:46px;height:46px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.cols>#player{align-self:stretch;width:100%;max-width:none;box-sizing:border-box}
+@media(max-width:760px){.cols>#player{min-height:300px}#player .chead{flex-wrap:nowrap}}
