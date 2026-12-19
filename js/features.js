@@ -135,9 +135,12 @@ addEventListener('offline',()=>{prevFA=FA==='__dl'?prevFA:FA;tryDl(12)});
 addEventListener('online',()=>{if(prevFA!==null){FA=prevFA;prevFA=null;set('kemo_art',FA);try{artsRender();renderList()}catch(e){}}});
 if(!navigator.onLine){prevFA=FA==='__dl'?'':FA;tryDl(12)}
 else if(window.KemoApp&&innerWidth<=760){let n=12;const t=setInterval(()=>{if(OFFSET.size){clearInterval(t);if(!window.__noDl0){try{setTab('music')}catch(e){}dl()}}else if(--n<=0)clearInterval(t)},500)}})();
-/* Real connectivity check (navigator.onLine lies in Android WebView): native check in the app, else a tiny no-cors probe */
-(()=>{window.__netOk=navigator.onLine;window.netUp=()=>window.__netOk!==false&&navigator.onLine;let busy=0;
-let fails=0;const fin=ok=>{busy=0;if(!navigator.onLine)ok=false;else if(!ok&&!(window.KemoApp&&KemoApp.isOnline)&&++fails<2){setTimeout(probe,700);return}if(ok)fails=0;if(ok!==window.__netOk){window.__netOk=ok;dispatchEvent(new Event(ok?'online':'offline'))}};
-const probe=()=>{if(busy||!window.KemoApp)return;busy=1;try{if(window.KemoApp&&KemoApp.isOnline){fin(!!KemoApp.isOnline());return}}catch(e){}
- const c=new AbortController(),to=setTimeout(()=>c.abort(),3500);fetch('https://www.gstatic.com/generate_204?'+Date.now(),{mode:'no-cors',cache:'no-store',signal:c.signal}).then(()=>fin(true),()=>fin(false)).finally(()=>clearTimeout(to))};
+/* Real connectivity check (navigator.onLine and Android's "validated" flag both lie behind VPN/DNS-filter apps):
+   in the app we ask Android AND fetch a tiny file from our own server with no cache. Either one failing = offline. */
+(()=>{window.__netOk=navigator.onLine;window.netUp=()=>window.__netOk!==false&&navigator.onLine;let busy=0,fails=0,first=true;
+const fin=ok=>{busy=0;if(!navigator.onLine)ok=false;else if(!ok&&!first&&++fails<2){setTimeout(probe,600);return}first=false;if(ok)fails=0;if(ok!==window.__netOk){window.__netOk=ok;dispatchEvent(new Event(ok?'online':'offline'))}};
+const probe=()=>{if(busy||!window.KemoApp)return;busy=1;
+ try{if(KemoApp.isOnline&&!KemoApp.isOnline()){first=true;fin(false);return}}catch(e){}
+ const c=new AbortController(),to=setTimeout(()=>c.abort(),2500);
+ fetch('ping.txt?'+Date.now(),{cache:'no-store',signal:c.signal}).then(r=>fin(r.ok),()=>fin(false)).finally(()=>clearTimeout(to))};
 probe();setInterval(probe,4000);addEventListener('online',()=>setTimeout(probe,300));addEventListener('offline',()=>setTimeout(probe,300));document.addEventListener('visibilitychange',()=>{if(!document.hidden)probe()})})();
