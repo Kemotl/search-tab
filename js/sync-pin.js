@@ -32,38 +32,28 @@ function unpin(i){const t=TR[cur],u=SU(),x=u[t.id];if(!x||!x.an)return;undo.push
 
 /* ---- menu ---- */
 const M=document.createElement('div');M.id='sp-menu';M.hidden=true;
-M.innerHTML='<div class="sp-h"><b id="sp-t"></b><small id="sp-s"></small></div>'+
- '<button class="main" data-a="now"><span>📍 Set this bar to NOW</span><b id="sp-now">0:00.0</b></button>'+
- '<button data-a="play">▶ Play from this bar</button>'+
- '<div class="sp-r"><button data-a="m">− 0.2s</button><span id="sp-i">bar time</span><button data-a="p">+ 0.2s</button></div>'+
- '<div class="sp-r"><button data-a="rm">−</button><span id="sp-rd">hearing delay 0.2s</span><button data-a="rp">+</button></div>'+
- '<div class="sp-r"><button data-a="unpin">📌 Remove pin</button><button data-a="reset">↺ Reset song</button></div>'+
- '<button data-a="x">Close</button>';
+M.innerHTML='<div class="sp-h"><b id="sp-t"></b></div>'+
+ '<button class="main" data-a="now"><span>📍 Set bar here</span><b id="sp-now">0:00.0</b></button>'+
+ '<button data-a="back">⏪ Back 5s &amp; play</button>';
 document.body.append(M);
-let mi=-1,tick=0,noClick=0;
+let mi=-1,tNow=0,wasPlay=false,noClick=0,tDown=0;
 const lineNow=()=>Math.max(0,A.currentTime-react*(A.playbackRate||1));
-function refreshMenu(){if(M.hidden)return;$('#sp-now').textContent=fmt(lineNow());const S=SY;$('#sp-i').textContent=S&&S.t[mi]!==undefined?'bar at '+fmt(S.t[mi]+S.o):'no timing yet';$('#sp-rd').textContent='hearing delay '+react.toFixed(1)+'s';
- const an=((SU()[TR[cur]&&TR[cur].id]||{}).an||[]);$('#sp-s').textContent=an.includes(mi)?'📌 pinned':'not pinned'}
-function openMenu(i){if(!ADM()||i<0||!TR[cur])return;mi=i;const l=(lines[i]||'').trim();$('#sp-t').textContent='Bar '+(i+1)+(l?' · '+l.slice(0,34):'');M.hidden=false;hideDots();refreshMenu();clearInterval(tick);tick=setInterval(refreshMenu,150)}
-function closeMenu(){M.hidden=true;clearInterval(tick);mi=-1}
-M.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,t=TR[cur];
- if(a==='x'){closeMenu();return}
- if(a==='now'){if(A.paused&&A.currentTime<1){toast('▶ Play the song first, then press this when the singer starts the bar');return}const v=lineNow();if(pin(mi,v)){toast('📌 Bar '+(mi+1)+' → '+fmt(v));closeMenu()}return}
- if(a==='play'){if(SY){A.currentTime=Math.max(0,SY.t[mi]+SY.o-.25);if(A.paused)doPlay()}return}
- if(a==='m'||a==='p'){if(SY)pin(mi,SY.t[mi]+SY.o+(a==='m'?-.2:.2));refreshMenu();return}
- if(a==='rm'||a==='rp'){react=Math.max(0,Math.min(1,+(react+(a==='rm'?-.1:.1)).toFixed(1)));set('kemo_react',String(react));refreshMenu();return}
- if(a==='unpin'){unpin(mi);refreshMenu();return}
- if(a==='reset'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Tap again';setTimeout(()=>{b.dataset.c='';b.textContent='↺ Reset song'},2500);return}const u=SU();delete u[t.id];set('kemo_sync',JSON.stringify(u));dirty=dirty.filter(x=>x!==t.id);saveD();renderLyrics();barUI();closeMenu();toast('Song timing reset to the published one')}};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!M.hidden){closeMenu();e.stopPropagation()}},true);
-document.addEventListener('pointerdown',e=>{if(!M.hidden&&!M.contains(e.target))closeMenu()},true);
+function openMenu(i,tp){if(!ADM()||i<0||!TR[cur])return;mi=i;tNow=tp!=null?tp:lineNow();wasPlay=!A.paused;A.pause();try{playBtn.innerHTML=IC.play}catch(x){}
+ const l=(lines[i]||'').trim();$('#sp-t').textContent='Bar '+(i+1)+(l?' · '+l.slice(0,34):'');$('#sp-now').textContent=fmt(tNow);M.hidden=false;hideDots()}
+function closeMenu(resume){if(M.hidden)return;M.hidden=true;mi=-1;if(resume&&wasPlay)doPlay()}
+M.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='now'){if(pin(mi,tNow)){toast('📌 Bar '+(mi+1)+' → '+fmt(tNow));A.currentTime=tNow;closeMenu(true)}return}
+ if(a==='back'){A.currentTime=Math.max(0,tNow-5);wasPlay=true;closeMenu(true)}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!M.hidden){closeMenu(true);e.stopPropagation()}},true);
+document.addEventListener('pointerdown',e=>{if(!M.hidden&&!M.contains(e.target))closeMenu(true)},true);
 
 /* ---- triggers: long-press (touch), right-click (PC), ⋮ (PC hover) ---- */
 const lineIdx=e=>{const l=e.target.closest&&e.target.closest('#lyrics-text .ln');return l?lineEls.indexOf(l):-1};
-let lp=0,lx=0,ly=0;
-lyr.addEventListener('pointerdown',e=>{if(!ADM()||e.pointerType==='mouse')return;const i=lineIdx(e);if(i<0)return;lx=e.clientX;ly=e.clientY;clearTimeout(lp);lp=setTimeout(()=>{noClick=Date.now()+700;try{navigator.vibrate&&navigator.vibrate(18)}catch(x){}openMenu(i)},520)});
+let lp=0,lx=0,ly=0,tDownT=0;
+lyr.addEventListener('pointerdown',e=>{if(!ADM()||e.pointerType==='mouse')return;const i=lineIdx(e);if(i<0)return;lx=e.clientX;ly=e.clientY;tDown=lineNow();tDownT=Date.now();clearTimeout(lp);lp=setTimeout(()=>{noClick=Date.now()+700;try{navigator.vibrate&&navigator.vibrate(18)}catch(x){}openMenu(i,tDown)},350)});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>lyr.addEventListener(ev,()=>clearTimeout(lp)));
 lyr.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lx,e.clientY-ly)>9)clearTimeout(lp)});
-lyr.addEventListener('contextmenu',e=>{if(!ADM())return;const i=lineIdx(e);if(i<0)return;e.preventDefault();noClick=Date.now()+700;openMenu(i)});
+lyr.addEventListener('contextmenu',e=>{if(!ADM())return;const i=lineIdx(e);if(i<0)return;e.preventDefault();noClick=Date.now()+700;openMenu(i,Date.now()-tDownT<1500&&tDown?tDown:null)});
 lyr.addEventListener('click',e=>{if(Date.now()<noClick){e.stopPropagation();e.preventDefault()}},true);
 const D=document.createElement('button');D.id='sp-dots';D.hidden=true;D.textContent='⋮';D.setAttribute('aria-label','Fix this bar timing');document.body.append(D);
 let dI=-1,dT=0;
