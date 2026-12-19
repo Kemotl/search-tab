@@ -813,3 +813,5 @@ html[data-perf=balanced] #lyrics-box[data-lys=glass]{-webkit-backdrop-filter:blu
 html:not(.rm):not([data-perf=fast]) #lyrics-box[data-lys=glass][data-lya=shimmer] .sync .ln.act::after{animation:lyShim2 3.8s ease-in-out infinite}
 body.lyrfull #lyrics-box[data-lys=glass] .sync .ln::before,body.lyrfull #lyrics-box[data-lys=glass] .sync .ln::after{inset:4px 0}
 html[data-perf=fast] #lyrics-box[data-lys=glass] .sync .ln::before{box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+
+.fvh{flex:none;align-self:center;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7;padding:0 2px}
