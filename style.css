@@ -783,9 +783,6 @@ body.lyrfull #lyrics-box[data-lys=neon]{border:0!important}
 #lyrics-box[data-lys=glass]{background:linear-gradient(135deg,rgba(255,255,255,calc(var(--lygt,.16)*1.4)),rgba(255,255,255,calc(var(--lygt,.16)*.4)))!important;-webkit-backdrop-filter:blur(var(--lygb,26px)) saturate(1.8) brightness(1.1)!important;backdrop-filter:blur(var(--lygb,26px)) saturate(1.8) brightness(1.1)!important;border:1px solid rgba(255,255,255,.45)!important;box-shadow:inset 0 1.5px 1px rgba(255,255,255,.8),inset 0 -2px 8px rgba(255,255,255,.14),inset 0 0 34px rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.35)!important}
 #lyrics-box[data-lys=glass][data-bg=cover].tint{background:radial-gradient(120% 70% at 15% 20%,color-mix(in srgb,var(--c1) 60%,transparent),transparent 70%),radial-gradient(110% 65% at 90% 95%,color-mix(in srgb,var(--c2) 60%,transparent),transparent 72%),linear-gradient(135deg,rgba(255,255,255,calc(var(--lygt,.16)*1.4)),rgba(255,255,255,calc(var(--lygt,.16)*.4)))!important}
 body.lyrfull #lyrics-box[data-lys=glass]{border:0!important}
-#lyrics-box[data-lys=glass] #lyrics-text .ln{color:rgba(255,255,255,.92);text-shadow:0 1px 8px rgba(0,0,0,.3)}
-#lyrics-box[data-lys=glass] #lyrics-text .ln.act{color:#fff;border-radius:22px;border:1px solid rgba(255,255,255,.5);background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.08));box-shadow:inset 0 1.5px 1px rgba(255,255,255,.85),inset 0 -7px 16px rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.28)}
-#lyrics-box[data-lys=glass] #lyrics-text .wd.on{color:#fff;text-shadow:0 0 14px rgba(255,255,255,.7)}
 /* animations */
 @keyframes lyPulse{0%,100%{opacity:1}50%{opacity:.78}}
 @keyframes lyFlick{0%,18%,22%,62%,64%,100%{opacity:1}20%,63%{opacity:.62}21%{opacity:.9}}
@@ -794,7 +791,6 @@ body.lyrfull #lyrics-box[data-lys=glass]{border:0!important}
 html:not(.rm):not([data-perf=fast]) #lyrics-box[data-lya=pulse] .sync .ln.act{animation:lyPulse 2.4s ease-in-out infinite}
 html:not(.rm):not([data-perf=fast]) #lyrics-box[data-lya=flicker] .sync .ln.act{animation:lyFlick 5s linear infinite}
 html:not(.rm):not([data-perf=fast]) #lyrics-box[data-lya=breathe] .sync .ln.act{animation:lyBreathe 2.6s ease-in-out infinite}
-html:not(.rm):not([data-perf=fast]) #lyrics-box[data-lys=glass][data-lya=shimmer] .sync .ln.act{background-image:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.4) 48%,transparent 66%),linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.08));background-size:250% 100%,100% 100%;animation:lyShim 3.4s linear infinite}
 html[data-perf=fast] #lyrics-box[data-lys=neon] #lyrics-text .ln.act{text-shadow:0 0 12px var(--lyc)}
 html[data-perf=fast] #lyrics-box[data-lys=glass]{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(60,50,110,.85)!important}
 body.lyrfull #lyrics-box[data-lys=neon][data-bg=dark]{background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--lyc) 16%,transparent),transparent 65%),rgb(7,5,20)!important}
@@ -804,3 +800,16 @@ body.lyrfull #lyrics-box[data-lys=glass] #lyrics-text .ln{margin-inline:clamp(8p
 html[data-perf=balanced] #lyrics-box[data-lys=neon] #lyrics-text .ln.act,html[data-perf=balanced] #lyrics-box[data-lys=neon] #lyrics-text .wd.on{text-shadow:0 0 10px var(--lyc)}
 html[data-perf=balanced] #lyrics-box[data-lya] .sync .ln.act{animation:none!important}
 html[data-perf=balanced] #lyrics-box[data-lys=glass]{-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important}
+
+/* ===== Liquid glass bars (every line is a light glass bar; the active one is brighter) ===== */
+#lyrics-box[data-lys=glass] #lyrics-text .ln{color:rgba(255,255,255,.95);text-shadow:0 1px 6px rgba(0,0,0,.25)}
+#lyrics-box[data-lys=glass] #lyrics-text .wd.on{color:#fff;text-shadow:0 0 10px rgba(255,255,255,.55)}
+#lyrics-box[data-lys=glass] .sync .ln{isolation:isolate}
+#lyrics-box[data-lys=glass] .sync .ln::before,#lyrics-box[data-lys=glass] .sync .ln::after{content:'';position:absolute;inset:3px 0;z-index:-1;border-radius:20px;pointer-events:none}
+#lyrics-box[data-lys=glass] .sync .ln::before{background:linear-gradient(135deg,rgba(255,255,255,.15),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.1),0 4px 14px rgba(0,0,0,.14);transition:background .4s ease,border-color .4s ease,box-shadow .4s ease}
+#lyrics-box[data-lys=glass] .sync .ln.act::before{background:linear-gradient(135deg,rgba(255,255,255,.38),rgba(255,255,255,.1));border-color:rgba(255,255,255,.6);box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.8),inset -1px -1px 2px rgba(255,255,255,.25),0 10px 28px rgba(0,0,0,.25),0 0 24px rgba(255,255,255,.14)}
+#lyrics-box[data-lys=glass] .sync .ln.act::after{background:linear-gradient(105deg,transparent 34%,rgba(255,255,255,.34) 47%,rgba(255,255,255,.1) 55%,transparent 66%);background-size:260% 100%;background-position:60% 0;opacity:.9}
+@keyframes lyShim2{0%{background-position:150% 0}100%{background-position:-50% 0}}
+html:not(.rm):not([data-perf=fast]) #lyrics-box[data-lys=glass][data-lya=shimmer] .sync .ln.act::after{animation:lyShim2 3.8s ease-in-out infinite}
+body.lyrfull #lyrics-box[data-lys=glass] .sync .ln::before,body.lyrfull #lyrics-box[data-lys=glass] .sync .ln::after{inset:4px 0}
+html[data-perf=fast] #lyrics-box[data-lys=glass] .sync .ln::before{box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
