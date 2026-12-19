@@ -26,6 +26,17 @@ class MainActivity : android.app.Activity() {
     inner class Bridge {
         private fun official() = mainOfficial
         @JavascriptInterface fun version(): String = @Suppress("DEPRECATION") packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+        @JavascriptInterface fun isOnline(): Boolean = try {
+            val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+            val c = cm.getNetworkCapabilities(cm.activeNetwork)
+            c != null && c.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) && c.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        } catch (_: Exception) { true }
+        @JavascriptInterface fun media(t: String, a: String, p: Boolean, pos: Double, dur: Double, cv: String) {
+            if (!official()) return
+            MediaService.pos = pos.toLong(); MediaService.dur = dur.toLong()
+            if (cv != "=") MediaService.art = if (cv.isEmpty()) null else try { val b = android.util.Base64.decode(cv, android.util.Base64.DEFAULT); android.graphics.BitmapFactory.decodeByteArray(b, 0, b.size) } catch (_: Exception) { null }
+            nowPlaying(t, a, p)
+        }
         @JavascriptInterface fun nowPlaying(t: String, a: String, p: Boolean) {
             if (!official()) return
             runOnUiThread {

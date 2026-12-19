@@ -111,15 +111,18 @@ if('mediaSession' in navigator){const ms=navigator.mediaSession,ps=()=>{try{ms.p
  ['play','pause','ended','loadedmetadata'].forEach(e=>A.addEventListener(e,ps));let pt=0;
  A.addEventListener('timeupdate',()=>{const n=Date.now();if(n-pt<1000||!isFinite(A.duration)||!A.duration)return;pt=n;try{ms.setPositionState({duration:A.duration,playbackRate:A.playbackRate||1,position:Math.min(A.currentTime,A.duration)})}catch(e){}})}
 /* ---------- Android app bridge: background audio notification ---------- */
-if(window.KemoApp&&KemoApp.nowPlaying){const rep=()=>{try{const t=TR[cur];KemoApp.nowPlaying(t?t.title:'',t?t.artist:'',!A.paused)}catch(e){}};
- ['play','pause','loadedmetadata'].forEach(e=>A.addEventListener(e,rep));
- window.KemoMedia=c=>{if(c==='play')doPlay();else if(c==='pause')A.pause();else if(c==='next')next(false);else if(c==='prev')prev()}}
+if(window.KemoApp&&KemoApp.nowPlaying){const cvc={};let lastK=null;
+ const coverB64=t=>new Promise(res=>{if(!t||typeof ART==='undefined'||!ART[t.id])return res('');if(cvc[t.id]!==undefined)return res(cvc[t.id]);const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas'),z=Math.min(512,im.naturalWidth||512);c.width=c.height=z;c.getContext('2d').drawImage(im,0,0,z,z);cvc[t.id]=c.toDataURL('image/jpeg',.82).split(',')[1]}catch(e){cvc[t.id]=''}res(cvc[t.id])};im.onerror=()=>res('');im.src='covers/'+t.id+'.jpg'});
+ const rep=async()=>{try{const t=TR[cur],k=t?t.id:'';let cv='=';if(k!==lastK){lastK=k;cv=await coverB64(t)}
+  if(KemoApp.media)KemoApp.media(t?t.title:'',t?t.artist:'',!A.paused,(A.currentTime||0)*1000,(isFinite(A.duration)?A.duration:0)*1000,cv);else KemoApp.nowPlaying(t?t.title:'',t?t.artist:'',!A.paused)}catch(e){}};
+ ['play','pause','loadedmetadata','seeked'].forEach(e=>A.addEventListener(e,rep));
+ window.KemoMedia=c=>{if(c==='play')doPlay();else if(c==='pause')A.pause();else if(c==='next')next(false);else if(c==='prev')prev();else if(c.slice(0,5)==='seek:')A.currentTime=+c.slice(5)/1000}}
 })();
 /* PC: F toggles fullscreen lyrics, Esc exits */
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,[contenteditable]'))return;const b=document.body;if(e.key==='Escape'&&b.classList.contains('lyrfull')){b.classList.remove('lyrfull');window.lyNoAuto=true}else if(e.key.toLowerCase()==='f'&&innerWidth>760&&!document.querySelector('.modal.in')){$('#lyr-full').click()}});
 /* Offline = music-only lite mode; back online = everything returns */
 (()=>{const R=document.documentElement;let prev=null;
-const ap=()=>{const off=!navigator.onLine;if(off===R.classList.contains('lite'))return;R.classList.toggle('lite',off);
+const ap=()=>{const off=!(window.netUp?netUp():navigator.onLine);if(off===R.classList.contains('lite'))return;R.classList.toggle('lite',off);
  if(off){prev=document.body.dataset.tab;if(innerWidth<=760&&prev!=='music'&&prev!=='focus')setTab('music');if(document.body.classList.contains('ytmode'))try{$('#yt-box').hidden=true;document.body.classList.remove('ytmode')}catch(e){}}
  else if(prev&&innerWidth<=760){setTab(prev);prev=null}
  try{toast(off?'📴 Offline: music only':'🌐 Back online: everything is back')}catch(e){}};
@@ -132,5 +135,9 @@ addEventListener('offline',()=>{prevFA=FA==='__dl'?prevFA:FA;tryDl(12)});
 addEventListener('online',()=>{if(prevFA!==null){FA=prevFA;prevFA=null;set('kemo_art',FA);try{artsRender();renderList()}catch(e){}}});
 if(!navigator.onLine){prevFA=FA==='__dl'?'':FA;tryDl(12)}
 else if(window.KemoApp&&innerWidth<=760){let n=12;const t=setInterval(()=>{if(OFFSET.size){clearInterval(t);if(!window.__noDl0){try{setTab('music')}catch(e){}dl()}}else if(--n<=0)clearInterval(t)},500)}})();
-/* Android WebView often skips online/offline events: poll navigator.onLine and fire them ourselves */
-(()=>{let last=navigator.onLine;setInterval(()=>{const now=navigator.onLine;if(now!==last){last=now;dispatchEvent(new Event(now?'online':'offline'))}},1200);addEventListener('online',()=>last=true);addEventListener('offline',()=>last=false)})();
+/* Real connectivity check (navigator.onLine lies in Android WebView): native check in the app, else a tiny no-cors probe */
+(()=>{window.__netOk=navigator.onLine;window.netUp=()=>window.__netOk!==false&&navigator.onLine;let busy=0;
+let fails=0;const fin=ok=>{busy=0;if(!navigator.onLine)ok=false;else if(!ok&&!(window.KemoApp&&KemoApp.isOnline)&&++fails<2){setTimeout(probe,700);return}if(ok)fails=0;if(ok!==window.__netOk){window.__netOk=ok;dispatchEvent(new Event(ok?'online':'offline'))}};
+const probe=()=>{if(busy||!window.KemoApp)return;busy=1;try{if(window.KemoApp&&KemoApp.isOnline){fin(!!KemoApp.isOnline());return}}catch(e){}
+ const c=new AbortController(),to=setTimeout(()=>c.abort(),3500);fetch('https://www.gstatic.com/generate_204?'+Date.now(),{mode:'no-cors',cache:'no-store',signal:c.signal}).then(()=>fin(true),()=>fin(false)).finally(()=>clearTimeout(to))};
+probe();setInterval(probe,4000);addEventListener('online',()=>setTimeout(probe,300));addEventListener('offline',()=>setTimeout(probe,300));document.addEventListener('visibilitychange',()=>{if(!document.hidden)probe()})})();
