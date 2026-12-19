@@ -236,10 +236,10 @@ html.stealth.hidecur,html.stealth.hidecur *{cursor:auto!important}
 /* synced lyrics */
 .ln{padding:5px 8px;border-radius:12px;transform-origin:center}
 .sync{width:100%;align-self:stretch;overflow:hidden!important;touch-action:none;-webkit-user-select:none;user-select:none}
-.sync .ln{font-size:1.65em;line-height:1.5;padding:12px 18px;font-weight:700;opacity:calc(.44 - var(--d,3)*.03);filter:blur(calc(var(--d,3)*.35px));cursor:pointer;position:absolute;left:0;right:0;top:0;box-sizing:border-box;transform:translate3d(0,calc(var(--ly,0px) + var(--ty,0px)),0);will-change:transform;transition:transform .4s cubic-bezier(.4,.2,0,1) calc(var(--dl,0)*55ms),opacity .35s ease,filter .35s ease,color .35s ease}
+.sync .ln{font-size:1.65em;line-height:var(--lyl,1.5);padding:12px 18px;font-weight:var(--lyw,700);font-family:var(--lyf,inherit);opacity:calc(var(--lyo,.44) - var(--d,3)*.03);filter:blur(calc(var(--d,3)*.35px*var(--lyb,1)));cursor:pointer;position:absolute;left:0;right:0;top:0;box-sizing:border-box;transform:translate3d(0,calc(var(--ly,0px) + var(--ty,0px)),0);will-change:transform;transition:transform .4s cubic-bezier(.4,.2,0,1) calc(var(--dl,0)*55ms),opacity .35s ease,filter .35s ease,color .35s ease}
 .sync .ln.far{filter:none;will-change:auto}
 .sync.drag .ln{filter:none!important}
-.sync .ln.past{opacity:calc(.3 - var(--d,3)*.07)}
+.sync .ln.past{opacity:calc(var(--lyo,.44)*.68 - var(--d,3)*.07)}
 .sync.drag .ln{transition:none!important}
 .sync.user .ln{opacity:.85;filter:none}
 #ln-tools{display:none}
@@ -499,7 +499,7 @@ body.lyrfull #lyrics-title{font-size:1.05rem;letter-spacing:0;text-transform:non
 body.lyrfull #lyrics-title .lp{display:none}
 body.lyrfull #lyrics-title small{display:block;font-size:.9rem;font-weight:400;opacity:.55}
 body.lyrfull #lyrics-text .ln{text-align:start;text-shadow:none}
-body.lyrfull #lyrics-text.sync .ln{font-size:1.85em;line-height:1.4;padding:14px 10px}
+body.lyrfull #lyrics-text.sync .ln{font-size:1.85em;line-height:var(--lyl,1.4);padding:14px 10px}
 body.lyrfull #lyrics-text .wd.on{text-shadow:none}
 #admin-modal .tabs{flex-wrap:wrap}#admin-modal .tabs button{min-width:30%}
 #id-list{display:flex;flex-direction:column;gap:6px;max-height:38dvh;overflow-y:auto}
@@ -767,3 +767,35 @@ html.lite nav.top .tools #cfgb{display:inline-flex!important}
 .fv .pkav.cv{border-radius:50%;background-size:cover;background-position:center;width:42px;height:42px;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
 .cols>#player{align-self:stretch;width:100%;max-width:none;box-sizing:border-box}
 @media(max-width:760px){#player .chead{flex-wrap:nowrap}}
+
+/* ===== Lyric Studio (js/lyric-style.js) ===== */
+#lyrics-box .sync .ln.act{scale:var(--lya,1)}
+#lyrics-box[data-al=center] .ln{text-align:center!important}#lyrics-box[data-al=start] .ln{text-align:start!important}#lyrics-box[data-al=end] .ln{text-align:end!important}
+/* neon */
+#lyrics-box[data-lys=neon] #lyrics-text .ln{color:color-mix(in srgb,var(--lyc) 38%,rgba(255,255,255,.62));text-shadow:0 0 calc(7px*var(--lyg,1)) color-mix(in srgb,var(--lyc) 45%,transparent)}
+#lyrics-box[data-lys=neon] #lyrics-text .ln.act,#lyrics-box[data-lys=neon] #lyrics-text .wd.on{color:#fff;text-shadow:0 0 calc(3px*var(--lyg,1)) #fff,0 0 calc(9px*var(--lyg,1)) var(--lyc),0 0 calc(20px*var(--lyg,1)) var(--lyc),0 0 calc(40px*var(--lyg,1)) var(--lyc),0 0 calc(75px*var(--lyg,1)) var(--lyc)}
+#lyrics-box[data-lys=neon] #lyrics-text .wd{color:color-mix(in srgb,var(--lyc) 35%,rgba(255,255,255,.45))}
+#lyrics-box[data-lys=neon]{border:1px solid color-mix(in srgb,var(--lyc) 75%,transparent)!important;box-shadow:0 0 calc(16px*var(--lyg,1)) color-mix(in srgb,var(--lyc) 50%,transparent),inset 0 0 calc(22px*var(--lyg,1)) color-mix(in srgb,var(--lyc) 20%,transparent)!important}
+body.lyrfull #lyrics-box[data-lys=neon]{border:0!important}
+#lyrics-box[data-lys=neon][data-bg=dark]{background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--lyc) 16%,transparent),transparent 65%),rgba(7,5,20,.92)!important}
+#lyrics-box[data-lys=neon][data-bg=dark] #lyr-art{box-shadow:0 0 14px var(--lyc)}
+/* liquid glass */
+#lyrics-box[data-lys=glass]{background:linear-gradient(135deg,rgba(255,255,255,calc(var(--lygt,.16)*1.4)),rgba(255,255,255,calc(var(--lygt,.16)*.4)))!important;-webkit-backdrop-filter:blur(var(--lygb,26px)) saturate(1.8) brightness(1.1)!important;backdrop-filter:blur(var(--lygb,26px)) saturate(1.8) brightness(1.1)!important;border:1px solid rgba(255,255,255,.45)!important;box-shadow:inset 0 1.5px 1px rgba(255,255,255,.8),inset 0 -2px 8px rgba(255,255,255,.14),inset 0 0 34px rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.35)!important}
+#lyrics-box[data-lys=glass][data-bg=cover].tint{background:radial-gradient(120% 70% at 15% 20%,color-mix(in srgb,var(--c1) 60%,transparent),transparent 70%),radial-gradient(110% 65% at 90% 95%,color-mix(in srgb,var(--c2) 60%,transparent),transparent 72%),linear-gradient(135deg,rgba(255,255,255,calc(var(--lygt,.16)*1.4)),rgba(255,255,255,calc(var(--lygt,.16)*.4)))!important}
+body.lyrfull #lyrics-box[data-lys=glass]{border:0!important}
+#lyrics-box[data-lys=glass] #lyrics-text .ln{color:rgba(255,255,255,.92);text-shadow:0 1px 8px rgba(0,0,0,.3)}
+#lyrics-box[data-lys=glass] #lyrics-text .ln.act{color:#fff;border-radius:22px;border:1px solid rgba(255,255,255,.5);background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.08));box-shadow:inset 0 1.5px 1px rgba(255,255,255,.85),inset 0 -7px 16px rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.28)}
+#lyrics-box[data-lys=glass] #lyrics-text .wd.on{color:#fff;text-shadow:0 0 14px rgba(255,255,255,.7)}
+/* animations */
+@keyframes lyPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35) saturate(1.2)}}
+@keyframes lyFlick{0%,18%,22%,62%,64%,100%{opacity:1}20%,63%{opacity:.62}21%{opacity:.9}}
+@keyframes lyBreathe{0%,100%{scale:var(--lya,1)}50%{scale:calc(var(--lya,1)*1.035)}}
+@keyframes lyShim{0%{background-position:160% 0,0 0}100%{background-position:-60% 0,0 0}}
+html:not(.rm):not([data-perf=fast]) #lyrics-box[data-lya=pulse] .sync .ln.act{animation:lyPulse 2.4s ease-in-out infinite}
+html:not(.rm):not([data-perf=fast]) #lyrics-box[data-lya=flicker] .sync .ln.act{animation:lyFlick 5s linear infinite}
+html:not(.rm):not([data-perf=fast]) #lyrics-box[data-lya=breathe] .sync .ln.act{animation:lyBreathe 2.6s ease-in-out infinite}
+html:not(.rm):not([data-perf=fast]) #lyrics-box[data-lys=glass][data-lya=shimmer] .sync .ln.act{background-image:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.4) 48%,transparent 66%),linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.08));background-size:250% 100%,100% 100%;animation:lyShim 3.4s linear infinite}
+html[data-perf=fast] #lyrics-box[data-lys=neon] #lyrics-text .ln.act{text-shadow:0 0 12px var(--lyc)}
+html[data-perf=fast] #lyrics-box[data-lys=glass]{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(60,50,110,.85)!important}
+body.lyrfull #lyrics-box[data-lys=neon][data-bg=dark]{background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--lyc) 16%,transparent),transparent 65%),rgb(7,5,20)!important}
+body.lyrfull #lyrics-box[data-lys=glass] #lyrics-text .ln{margin-inline:clamp(8px,8vw,160px)}
