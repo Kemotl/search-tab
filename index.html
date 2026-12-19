@@ -128,10 +128,8 @@ body{min-height:100dvh;color:var(--fg);font:16px/1.55 'Chakra Petch','Cairo',san
     </section>
 
     <section class="card glass tilt rv" id="lyrics-box">
-      <div class="chead"><img id="lyr-art" alt="" hidden><h3 id="lyrics-title">LYRICS</h3><span class="row"><button class="sm" id="lyr-edit" title="Edit lyric timing" aria-label="Edit lyric timing">✎</button><button class="sm" id="lyr-full" title="Full-screen lyrics" aria-label="Full-screen lyrics">⤢</button><button class="sm" id="ls-m">A−</button><button class="sm" id="ls-p">A+</button></span></div>
-      <div class="row" id="sync-row" hidden style="justify-content:center;margin-bottom:6px"><button class="sm" id="off-m" aria-label="Lyrics earlier">« −0.2s</button><span class="mute" style="font-size:.7rem;text-align:center"><span id="sync-tag"></span> <span id="off-v">0.0s</span></span><button class="sm" id="off-p" aria-label="Lyrics later">+0.2s »</button></div>
+      <div class="chead"><img id="lyr-art" alt="" hidden><h3 id="lyrics-title">LYRICS</h3><span class="row"><button class="sm" id="lyr-full" title="Full-screen lyrics" aria-label="Full-screen lyrics">⤢</button><button class="sm" id="ls-m">A−</button><button class="sm" id="ls-p">A+</button></span></div>
       <div id="lyrics-text" dir="auto">Select a track...</div>
-      <div id="ln-tools"><span id="ln-info" dir="ltr"></span><div class="row"><button class="sm" data-d="-.5">−.5</button><button class="sm" data-d="-.1">−.1</button><button class="sm gold" id="ln-now" title="Pin this line to the current playback time and stretch the lines between pins">📌 Pin now</button><button class="sm" data-d=".1">+.1</button><button class="sm" data-d=".5">+.5</button><button class="sm" id="ln-play">▶</button><button class="sm" id="ln-rip" title="Shift all following lines too">⇣ All after</button></div><small class="mute">Tap a line to select &amp; hear it. Late? press −. Drifting? Play, and when the singer starts a line (every ~8 lines), select it and press 📌 Pin now: lines between pins stretch to fit.</small></div>
       <div id="lf-ctl"><button id="lf-prev" aria-label="Previous"></button><button id="lf-play" aria-label="Play or pause"></button><button id="lf-next" aria-label="Next"></button><input type="range" id="lf-seek" min="0" max="1000" value="0" aria-label="Seek"></div>
     </section>
 
@@ -218,10 +216,6 @@ body{min-height:100dvh;color:var(--fg);font:16px/1.55 'Chakra Petch','Cairo',san
     <select id="studio-track-select" aria-label="Track"></select>
     <div class="row" style="flex-wrap:nowrap"><input id="st-title" placeholder="Song name" aria-label="Song name" style="flex:2"><input id="st-artist" placeholder="Artist" aria-label="Artist" style="flex:1.4"><button id="st-name-save" class="main" style="flex:.8">Save name</button></div>
     <div class="row" style="flex-wrap:nowrap"><input id="st-note" placeholder="Note (shown under the artist)" aria-label="Note" dir="auto" style="flex:1"></div>
-    <details class="tapbox" id="ab2-box"><summary><b>⚡ Auto-sync from start / end</b></summary>
-    <p class="mute" style="font-size:12px;line-height:1.5;margin:6px 0">One song per line: <b>number: start - end</b>, e.g. <span dir="ltr">41: 12 - 3:00</span>. The lines are spread between the two times by their length. It is a good starting point; fix a few lines later with 📌 Pin.</p>
-    <textarea id="as2-txt" rows="6" dir="ltr" placeholder="41: 12 - 3:00&#10;42: 8 - 3:25" aria-label="Songs with start and end"></textarea>
-    <div class="row" style="flex-wrap:nowrap"><button id="as2-go" style="flex:1">⚡ Generate</button><button id="as2-pub" class="gold" style="flex:1">⚡ Generate + publish</button></div><div id="as2-st" class="mute" style="font-size:12px;margin-top:6px"></div></details>
     <details class="tapbox" id="as-box"><summary><b>➕ Add song</b></summary>
     <input type="file" id="as-file" accept="audio/*,.mp3" multiple aria-label="MP3 files"><div id="as-list"></div>
     <div class="row" style="flex-wrap:nowrap"><input id="as-title" placeholder="Song name" aria-label="Song name" dir="auto" style="flex:2"><input id="as-artist" list="as-artists" placeholder="Artist" aria-label="Artist" style="flex:1.4"><datalist id="as-artists"></datalist></div>
@@ -238,7 +232,6 @@ body{min-height:100dvh;color:var(--fg);font:16px/1.55 'Chakra Petch','Cairo',san
 <p class="mute" style="font-size:.74rem;line-height:1.5">SAVE LOCAL changes only this device. PUBLISH commits the lyrics and sync to your GitHub repo, and every device gets them in about a minute.</p>
 <div class="row"><button id="pub-one" class="gold" style="flex:1">🌍 Publish this song</button><button id="pub-all" style="flex:1">🌍 Publish all my local edits</button></div>
 <details id="gh-set"><summary>GitHub setup (once)</summary><input type="password" id="gh-token" placeholder="GitHub token (fine-grained)" autocomplete="off" spellcheck="false"><input type="text" id="gh-repo" placeholder="owner/repo" autocomplete="off" spellcheck="false"><small class="mute" style="display:block;margin-top:6px;line-height:1.5">Create a fine-grained token for only this repo with <b>Contents: Read and write</b>. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--a)">Create token</a>. It stays in this browser only.</small><button class="sm" id="gh-forget" style="margin-top:6px">Forget token</button></details></div>
-<div class="tapbox"><div class="row" style="justify-content:space-between"><b>🎯 TAP-SYNC</b><span class="mute" id="tap-st" style="font-size:.8rem">0/0</span></div><p class="mute" style="font-size:.74rem">1) Pick a track and paste its full lyrics, one line per line. 2) Press ⚡ Auto-sync for an instant estimate from the audio. 3) For exact timing use Tap-sync: tap at the start of each line (keys T / Enter).</p><div id="tap-line" dir="auto">Pick a track, then press Start.</div><div id="tap-next" class="mute" dir="auto"></div><div class="row"><button id="auto-sync" class="main">⚡ Auto-sync</button><select id="tap-rate" aria-label="Tap-sync playback speed" style="width:auto"><option value="0.5">0.5×</option><option value="0.75" selected>0.75×</option><option value="1">1×</option></select><button id="tap-start">▶ Tap-sync</button><button id="tap-go" class="gold" disabled>TAP</button><button id="tap-undo" disabled>↩ Undo</button><button id="sync-clear" class="sm">Clear sync</button></div></div>
   </div>
 </div></div>
 
@@ -319,5 +312,6 @@ body{min-height:100dvh;color:var(--fg);font:16px/1.55 'Chakra Petch','Cairo',san
 <script src="js/extras.js"></script>
 <script src="js/features.js"></script>
 <script src="js/lyric-style.js"></script>
+<script src="js/sync-pin.js"></script>
 </body>
 </html>

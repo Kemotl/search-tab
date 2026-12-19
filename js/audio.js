@@ -50,37 +50,11 @@ function lySet(o){lyOff=o;lyr.style.setProperty('--ty',(-o)+'px')}
 function lyClamp(o){const n=lyPos.length-1,mx=n>=0?lyPos[n]+lyHt[n]-lyH()*.6:0;return Math.max(-lyH()*.16,Math.min(mx,o))}
 function lyGo(inst){if(!SY)return;lyStop();lyMeasure();lyr.classList.remove('user');if(inst){lyr.classList.add('drag');lySet(lyTarget());void lyr.offsetWidth;lyr.classList.remove('drag')}else lySet(lyTarget())}
 function lyFollow(){if(!SY)return;if(lyDown&&Date.now()-lastWheel<3000)return;lyDown=false;lyGo(false)}
-function renderLyrics(){const t=TR[cur];if(!t)return;lines=t.lyrics.split('\n');SY=getSync(t);lyr.textContent='';lineEls=lines.map((l,i)=>{const d=document.createElement('div');d.className='ln';d.dir='auto';d.textContent=l||' ';d.onclick=()=>{if(lyMoved){lyMoved=false;return}if(SY){lastWheel=0;clearTimeout(lyIdle);if(document.body.classList.contains('lyedit'))lySelect(i);A.currentTime=Math.max(0,SY.t[i]+SY.o-.25);if(A.paused)doPlay()}};lyr.append(d);return d});actI=-1;lastN=-1;wordEls=[];if(!SY&&lyAuto){document.body.classList.remove('lyrfull');lyAuto=false}lyr.classList.toggle('sync',!!SY);cancelAnimationFrame(lyTw);lyr.scrollTop=0;if(SY){lyMeasure();lineEls.forEach((e,k)=>{e.style.setProperty('--d',Math.min(6,k+1));e.style.setProperty('--dl',Math.min(8,k));e.classList.toggle('far',k>9)});lyGo(true)}
- $('#sync-row').hidden=!SY;$('#sync-tag').textContent=SY?(SY.auto?'≈ auto-synced':'✓ synced'):'';$('#off-v').textContent=SY?((SY.o>=0?'+':'')+SY.o.toFixed(1)+'s'):'';if(SY&&!A.paused)lstart();if(!SY)autoBg(cur);try{lyMarkPins()}catch(e){}}
+function renderLyrics(){const t=TR[cur];if(!t)return;lines=t.lyrics.split('\n');SY=getSync(t);lyr.textContent='';lineEls=lines.map((l,i)=>{const d=document.createElement('div');d.className='ln';d.dir='auto';d.textContent=l||' ';d.onclick=()=>{if(lyMoved){lyMoved=false;return}if(SY){lastWheel=0;clearTimeout(lyIdle);A.currentTime=Math.max(0,SY.t[i]+SY.o-.25);if(A.paused)doPlay()}};lyr.append(d);return d});actI=-1;lastN=-1;wordEls=[];if(!SY&&lyAuto){document.body.classList.remove('lyrfull');lyAuto=false}lyr.classList.toggle('sync',!!SY);cancelAnimationFrame(lyTw);lyr.scrollTop=0;if(SY){lyMeasure();lineEls.forEach((e,k)=>{e.style.setProperty('--d',Math.min(6,k+1));e.style.setProperty('--dl',Math.min(8,k));e.classList.toggle('far',k>9)});lyGo(true)}
+ if(SY&&!A.paused)lstart();if(!SY)autoBg(cur);try{lyMarkPins()}catch(e){}}
 let lySel=-1;
-function lyCur(){return lySel>=0&&lySel<lines.length?lySel:Math.max(actI,0)}
-function lyInfo(){$('#ln-info').textContent=SY?('#'+(lyCur()+1)+' / '+lines.length+' · '+(SY.t[lyCur()]+SY.o).toFixed(2)+'s'):'no sync'}
-function lySelect(i){lySel=i;lineEls.forEach((e,k)=>e.classList.toggle('sel',k===i));lyInfo()}
-let RIP=get('kemo_rip')!=='0';
-function lyEditSet(i,v){if(!SY)return;const t=TR[cur],u=LS('kemo_sync',{}),arr=SY.t.slice(),lo=i>0?arr[i-1]+.02:0,hi=RIP?1e9:i<arr.length-1?arr[i+1]-.02:1e9,old=arr[i];arr[i]=+Math.min(hi,Math.max(lo,v-SY.o)).toFixed(2);if(RIP){const dl=arr[i]-old;for(let j=i+1;j<arr.length;j++)arr[j]=+Math.max(arr[j-1]+.02,arr[j]+dl).toFixed(2)}u[t.id]={t:arr,o:SY.o,auto:0,an:(u[t.id]&&u[t.id].an)||[]};set('kemo_sync',JSON.stringify(u));SY.t=arr;SY.auto=0;$('#sync-tag').textContent='✓ synced';lyInfo()}
-function lyHear(i){A.currentTime=Math.max(0,SY.t[i]+SY.o-.25);if(A.paused)doPlay()}
-$('#lyr-edit').onclick=()=>{if(!SY){toast('This track has no sync to edit yet');return}document.body.classList.toggle('lyedit');lyMarkPins();lySel=-1;lineEls.forEach(e=>e.classList.remove('sel'));lyInfo();requestAnimationFrame(()=>lyGo(true))};
-document.querySelectorAll('#ln-tools [data-d]').forEach(b=>b.onclick=()=>{if(!SY)return;const i=lyCur();lyEditSet(i,SY.t[i]+SY.o+ +b.dataset.d);lySelect(i);lyHear(i)});
-function lyWarp(i,v){if(!SY)return;const t=TR[cur],u=LS('kemo_sync',{}),old=SY.t.slice(),arr=old.slice(),n=arr.length,nv=+Math.max(0,v-SY.o).toFixed(2),prevU=u[t.id]||{},an=(prevU.an||[]).filter(x=>x!==i&&x<n).sort((a,b)=>a-b),pv=an.filter(x=>x<i).pop(),nx=an.find(x=>x>i),a0=pv!==undefined?pv:0;
- if(a0<i){const dn=old[i]-old[a0],dm=nv-arr[a0];for(let j=a0+1;j<i;j++)arr[j]=dn>0.01?+(arr[a0]+(old[j]-old[a0])*dm/dn).toFixed(2):arr[a0]+.05*(j-a0)}
- arr[i]=nv;
- if(nx!==undefined){const dn=old[nx]-old[i],dm=arr[nx]-nv;for(let j=i+1;j<nx;j++)arr[j]=dn>0.01?+(nv+(old[j]-old[i])*dm/dn).toFixed(2):nv+.05*(j-i)}
- else{const dl=nv-old[i];for(let j=i+1;j<n;j++)arr[j]=+(old[j]+dl).toFixed(2)}
- for(let j=1;j<n;j++)if(arr[j]<=arr[j-1])arr[j]=+(arr[j-1]+.05).toFixed(2);
- an.push(i);an.sort((a,b)=>a-b);u[t.id]={t:arr,o:SY.o,auto:0,an};set('kemo_sync',JSON.stringify(u));SY.t=arr;SY.auto=0;$('#sync-tag').textContent='✓ synced';lyInfo()}
 function lyMarkPins(){const u=(LS('kemo_sync',{})[TR[cur]&&TR[cur].id]||{}),an=u.an||[];lineEls.forEach((e,k)=>e.classList.toggle('pinned',an.includes(k)))}
-$('#ln-now').onclick=()=>{if(!SY)return;const i=lyCur(),v=A.currentTime-.12*A.playbackRate,pv=i>0?SY.t[i-1]+SY.o:0;
- if(A.paused&&A.currentTime<1){toast('▶ Play the song first, then pin when the singer starts this line');return}
- if(v<=pv){toast('⚠️ That is before the previous line ('+pv.toFixed(1)+'s). Pick the right line or play further.');return}
- const old=SY.t[i]+SY.o;lyWarp(i,v);lySelect(i);lyMarkPins();const m=Math.floor(v/60),sc=(v%60).toFixed(1).padStart(4,'0');toast('📌 Line '+(i+1)+' pinned at '+m+':'+sc+' ('+(v-old>=0?'+':'')+(v-old).toFixed(1)+'s)')};
-$('#ln-play').onclick=()=>{if(SY)lyHear(lyCur())};
-const ripUI=()=>{const b=$('#ln-rip');b.classList.toggle('gold',RIP);b.textContent=RIP?'⇣ All after: ON':'⇣ All after: OFF'};ripUI();$('#ln-rip').onclick=()=>{RIP=!RIP;set('kemo_rip',RIP?'1':'0');ripUI()};
-setInterval(()=>{if(document.body.classList.contains('lyedit'))lyInfo()},400);
-const autoTried={};
-function autoBg(i){const t=TR[i];if(!t)return;const row=$('#sync-row'),tag=$('#sync-tag');if(!CFG.sync){row.hidden=false;tag.textContent='sync is off (Settings)';return}
- const L=t.lyrics.split('\n');if(L.length<8||/^No lyrics/i.test(t.lyrics))return;const key=t.id+':'+L.length+':'+L[0].length;if(autoTried[key]||LS('kemo_autotried',{})[key])return;autoTried[key]=1;
- row.hidden=false;tag.textContent='⏳ auto-syncing…';
- setTimeout(()=>autoSync(i).then(T=>{const u=LS('kemo_sync',{});u[t.id]={t:T,o:0,auto:1};set('kemo_sync',JSON.stringify(u));if(cur===i)renderLyrics()},e=>{const a=LS('kemo_autotried',{});a[key]=1;set('kemo_autotried',JSON.stringify(a));if(cur===i)tag.textContent='no sync: '+((e&&e.message)||'failed')}),500)}
+function autoBg(i){}
 function activate(i){const pv=actI;if(actI>=0&&lineEls[actI]){lineEls[actI].classList.remove('act');lineEls[actI].textContent=lines[actI]||' '}actI=i;wordEls=[];wordStart=[];lastN=-1;lineEls.forEach((e,k)=>{e.classList.toggle('past',k<i);e.classList.toggle('far',Math.abs(k-i)>9);e.style.setProperty('--d',Math.min(6,Math.abs(k-i)));e.style.setProperty('--dl',i>=pv?(k>=i?Math.min(8,k-i):0):(k<=i?Math.min(8,i-k):0))});if(i<0){if(Date.now()-lastWheel>3500)lyGo(false);return}const d=lineEls[i];d.classList.add('act');d.textContent='';const tot=lines[i].replace(/\s/g,'').length||1;let c=0;lines[i].split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){d.append(' ');return}const sp=document.createElement('span');sp.className='wd';sp.textContent=w;d.append(sp);wordEls.push(sp);wordStart.push(c/tot);c+=w.length});
  if(Date.now()-lastWheel>3500)lyGo(false)}
 function findIdx(t){let lo=0,hi=SY.t.length-1,r=-1;while(lo<=hi){const m=(lo+hi)>>1;if(SY.t[m]<=t){r=m;lo=m+1}else hi=m-1}return r}
@@ -125,8 +99,6 @@ new ResizeObserver(()=>{if(SY)lyGo(true)}).observe(lyr);
 let ls=+get('kemo_ls')||1;const lsUI=()=>{lyr.style.setProperty('--ls',ls+'rem');set('kemo_ls',ls);if(SY)requestAnimationFrame(()=>lyGo(true))};lsUI();$('#ls-m').onclick=()=>{ls=Math.max(.7,ls-.1);lsUI()};$('#ls-p').onclick=()=>{ls=Math.min(1.8,ls+.1);lsUI()};
 $('#toggle-lyrics-btn').onclick=()=>{lyrOn=!lyrOn;$('#lyrics-box').hidden=!lyrOn;$('#toggle-lyrics-btn').textContent=lyrOn?'LYRICS: ON':'LYRICS: OFF';if(lyrOn)lstart()};
 if('mediaSession' in navigator){const ms=navigator.mediaSession;[['play',()=>doPlay()],['pause',()=>{A.pause()}],['previoustrack',prev],['nexttrack',()=>next(false)],['seekto',d=>{if(d.seekTime!=null)A.currentTime=d.seekTime}]].forEach(([a,f])=>{try{ms.setActionHandler(a,f)}catch(e){}})}
-function nudge(d){const t=TR[cur],S=getSync(t);if(!S)return;const u=LS('kemo_sync',{});u[t.id]={t:S.t,o:+(S.o+d).toFixed(2),auto:S.auto};set('kemo_sync',JSON.stringify(u));renderLyrics();lyricFrame()}
-$('#off-m').onclick=()=>nudge(-.2);$('#off-p').onclick=()=>nudge(.2);
 const FAV_DAY=3,FAV_WEEK=10,FAV_DAYS=7,DAYMS=864e5;let PLAYS=LS('kemo_plays',{}),favKey='';if(!PLAYS||typeof PLAYS!=='object')PLAYS={};
 const playsOf=id=>{const c=Date.now()-FAV_DAYS*DAYMS;return(PLAYS[id]||[]).filter(x=>x>c).length},dayN=id=>{const m=new Date().setHours(0,0,0,0);return(PLAYS[id]||[]).filter(x=>x>=m).length},isSpecial=id=>dayN(id)>=FAV_DAY||playsOf(id)>=FAV_WEEK;
 function specials(){const D=[],W=[];TR.forEach((t,i)=>{const a=PLAYS[t.id]||[];if(!a.length)return;const last=Math.max(...a),d=dayN(t.id),w=playsOf(t.id);if(d>=FAV_DAY)D.push({i,t,n:d,last,sec:'day'});if(w>=FAV_WEEK)W.push({i,t,n:w,last,sec:'week'})});const f=(x,y)=>y.n-x.n||y.last-x.last;return[...D.sort(f).slice(0,2),...W.sort(f).slice(0,2)]}

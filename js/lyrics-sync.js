@@ -4,9 +4,6 @@ const pct=(a,q)=>{const b=Float32Array.from(a).sort();return b[Math.min(b.length
 async function bandOf(buf,hp,lp){const oc=new OfflineAudioContext(1,buf.length,buf.sampleRate),src=oc.createBufferSource();src.buffer=buf;let n=src;if(hp){const f=oc.createBiquadFilter();f.type='highpass';f.frequency.value=hp;n.connect(f);n=f}if(lp){const f=oc.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;n.connect(f);n=f}n.connect(oc.destination);src.start();return(await oc.startRendering()).getChannelData(0)}
 const powOf=(x,hop)=>{const n=Math.floor(x.length/hop),e=new Float32Array(n);for(let i=0;i<n;i++){let s=0;for(let j=i*hop;j<(i+1)*hop;j++)s+=x[j]*x[j];e[i]=s/hop}return e};
 
-$('#auto-sync').onclick=async()=>{const i=+ss.value,b=$('#auto-sync');if(si.value!==TR[i].lyrics)$('#studio-save-btn').click();if(TR[i].lyrics.split('\n').length<3){toast('Paste the full lyrics first (one line per line)');return}b.disabled=true;b.textContent='⏳ Analyzing…';
- try{const T=await autoSync(i),u=LS('kemo_sync',{});u[TR[i].id]={t:T,o:0,auto:1};set('kemo_sync',JSON.stringify(u));if(cur===i)renderLyrics();toast('⚡ Synced "'+TR[i].title+'". Fine-tune with ±0.2s or Tap-sync');confetti()}catch(e){toast('Auto-sync failed: '+(e.message||e))}
- b.disabled=false;b.textContent='⚡ Auto-sync'};
 
 /* ============ 20. UNIVERSAL LYRICS (GitHub) ============ */
 const ghTok=()=>get('kemo_key_gh')||'',ghRepo=()=>(get('kemo_gh_repo')||'Kemotl/search-tab').trim();
@@ -64,19 +61,6 @@ $('#as-go').onclick=async()=>{const fs=[...$('#as-file').files],a=$('#as-artist'
 $('#as-art').onclick=async()=>{const a=(prompt('Artist name')||'').trim();if(!a)return;try{await regEdit(d=>{if(!d.artists.includes(a))d.artists.push(a)},'Add artist '+a);if(!PUB.artists.includes(a))PUB.artists.push(a);artsRender();$('#as-artist').value=a;toast('✅ Artist added')}catch(e){toast('⚠️ '+(e.message||e))}};
 $('#pub-all').onclick=()=>{const su=LS('kemo_sync',{});pubRun(TR.filter(t=>custom[t.id]!==undefined||su[t.id]||TT[t.id]).map(t=>t.id),$('#pub-all'))};
 
-/* ===== auto-sync from start/end (admin) ===== */
-function a2t(x){x=String(x).trim();if(x.includes(':')){const q=x.split(':').map(Number);if(q.some(isNaN))return NaN;return q.length===3?q[0]*3600+q[1]*60+q[2]:q[0]*60+q[1]}return +x}
-function a2gen(){const st=$('#as2-st'),out=[],bad=[];const su=LS('kemo_sync',{});
- $('#as2-txt').value.split('\n').forEach(l=>{if(!l.trim())return;const m=/^\s*(\d+)\s*[:：]\s*([\d:.]+)\s*[-–—]\s*([\d:.]+)\s*$/.exec(l);if(!m){bad.push(l.trim().slice(0,20));return}
-  const t=TR.find(x=>String(x.id)===m[1]);if(!t){bad.push(m[1]+' (no song)');return}const s0=a2t(m[2]),e0=a2t(m[3]);if(!(e0>s0)||isNaN(s0)){bad.push(m[1]+' (times)');return}
-  const L=(t.lyrics||'').split('\n');if(L.length<2){bad.push(m[1]+' (no lyrics)');return}
-  const w=L.map(x=>x.trim()?Math.max(8,x.trim().length)+6:2),W=w.reduce((a,b)=>a+b,0);let c=0;const T=w.map(x=>{const v=s0+c/W*(e0-s0);c+=x;return Math.round(v*100)/100});
-  for(let k=1;k<T.length;k++)if(T[k]<=T[k-1])T[k]=Math.round((T[k-1]+.02)*100)/100;
-  su[t.id]={t:T,o:0,auto:1};out.push(t.id)});
- if(out.length){set('kemo_sync',JSON.stringify(su));try{renderLyrics();renderList()}catch(e){}}
- st.textContent=(out.length?'✅ Synced '+out.join(', '):'Nothing synced')+(bad.length?' · ⚠️ skipped: '+bad.join(', '):'');toast(out.length?'⚡ Synced '+out.length+(out.length>1?' songs':' song'):'⚠️ Nothing synced');return out}
-$('#as2-go').onclick=a2gen;
-$('#as2-pub').onclick=()=>{const ids=a2gen();if(ids.length)pubRun(ids,$('#as2-pub'))};
 function pubUI(){renderLyrics();if(TR[+ss.value])si.value=TR[+ss.value].lyrics;namesRefresh();try{artsRender()}catch(e){}try{renderList();favRender()}catch(e){}}
 async function loadPub(){let cached=null;try{cached=localStorage.getItem('kemo_pubc')}catch(e){}
  if(cached&&window.__pubRes)__pubRes();

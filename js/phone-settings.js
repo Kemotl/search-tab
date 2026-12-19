@@ -1,14 +1,4 @@
 /* ============ 16. TAP-SYNC, DOCK, EXTRAS ============ */
-const tap={on:0,i:0,t:[],idx:0,L:[]};let tapSlow=0;setInterval(()=>{if(!tap.on&&tapSlow){tapSlow=0;A.playbackRate=spd}},700);
-function tapShow(){const L=tap.L;$('#tap-st').textContent=Math.min(tap.i,L.length)+'/'+L.length;$('#tap-line').textContent=tap.on?(L[tap.i]||'♪'):(tap.i>=L.length&&L.length?'✅ Done! Sync saved.':'Pick a track, then press Start.');$('#tap-next').textContent=tap.on?(L[tap.i+1]||''):''}
-function tapSkipBlank(){while(tap.on&&tap.i<tap.L.length&&!tap.L[tap.i].trim()){tap.t[tap.i]=+((tap.t[tap.i-1]||0)+.05).toFixed(2);tap.i++}}
-function tapFinish(){tap.on=0;for(let k=1;k<tap.t.length;k++)if(tap.t[k]<=tap.t[k-1])tap.t[k]=+(tap.t[k-1]+.05).toFixed(2);const u=LS('kemo_sync',{});u[TR[tap.idx].id]={t:tap.t,o:0};set('kemo_sync',JSON.stringify(u));$('#tap-go').disabled=$('#tap-undo').disabled=true;if(cur===tap.idx)renderLyrics();tapShow();toast('✅ Sync saved for '+TR[tap.idx].title);confetti()}
-function tapHit(){if(!tap.on)return;tap.t[tap.i]=Math.max(0,+(A.currentTime-.15*A.playbackRate).toFixed(2));tap.i++;beep(700);tapSkipBlank();if(tap.i>=tap.L.length)tapFinish();else tapShow()}
-$('#tap-start').onclick=()=>{const idx=+ss.value;tap.idx=idx;tap.L=TR[idx].lyrics.split('\n');if(tap.L.length<3){toast('Add the full lyrics first (Save local), then sync');return}tap.t=[];tap.i=0;tap.on=1;loadTrack(idx,false);A.currentTime=0;tapSlow=1;A.playbackRate=+$('#tap-rate').value;A.preservesPitch=true;doPlay();$('#tap-go').disabled=$('#tap-undo').disabled=false;tapSkipBlank();tapShow()};
-$('#tap-go').addEventListener('pointerdown',e=>{e.preventDefault();tapHit()});
-$('#tap-undo').onclick=()=>{if(!tap.on||tap.i===0)return;tap.i--;tap.t.length=tap.i;A.currentTime=Math.max(0,(tap.t[tap.i-1]||0)-.5);tapShow()};
-$('#sync-clear').onclick=()=>{const t=TR[+ss.value],u=LS('kemo_sync',{});delete u[t.id];set('kemo_sync',JSON.stringify(u));if(TR[cur]===t)renderLyrics();toast('Sync cleared for '+t.title)};
-addEventListener('keydown',e=>{if(tap.on&&(e.key==='t'||e.key==='T'||e.key==='Enter')&&!e.target.matches?.('textarea,input,select')){e.preventDefault();tapHit()}},true);
 /* rotating search hint */
 {const H=['Search the web, paste a URL, or type !yt !gh !img…','Try: !yt lofi beats','Try: !wiki Cairo','Press / to jump to search','Say it: tap the 🎤'];let hi=0;setInterval(()=>{if(CFG.hint&&document.activeElement!==input&&!input.value){hi=(hi+1)%H.length;input.placeholder=H[hi]}},3800)}
 
@@ -119,7 +109,7 @@ const CFGTABS={
  player:['🎵 Player',()=>[grp('Lyrics'),crow('Line sync','Highlights the current line',swt('sync',false,()=>renderLyrics())),crow('Word highlight',null,swt('words')),crow('Alignment',null,sel([['center','Center'],['start','Start']],CFG.lalign,v=>cs('lalign',v))),
   grp('Player'),crow('Visualizer',null,swt('vis')),crow('Resume last track',null,swt('resume')),
   (()=>{const d=el('div','cbtns');d.append(cbtn('↺ Reset all lyric sync edits',()=>{set('kemo_sync','{}');renderLyrics();toast('Sync edits cleared')}));return d})(),
-  el('p','cnote','Tap-sync lives in Admin → Studio. Type sys.admin.kemo in search to unlock it.')]],
+  el('p','cnote','Lyric timing is fixed in admin mode: press and hold a lyric line (or use ⋮ / right-click on PC) and choose “Set to now”.')]],
  focus:['🎯 Focus',()=>[grp('Timer (minutes)'),crow('Focus',null,inp(CFG.pm.focus,'25',v=>cs('pm.focus',Math.max(1,Math.min(180,+v||25))),'number')),crow('Short break',null,inp(CFG.pm.short,'5',v=>cs('pm.short',Math.max(1,Math.min(180,+v||5))),'number')),crow('Long break',null,inp(CFG.pm.long,'15',v=>cs('pm.long',Math.max(1,Math.min(180,+v||15))),'number')),crow('Auto-start next session',null,swt('pm.auto'))]],
  ai:['🤖 AI',()=>{const ta=el('textarea');ta.rows=3;ta.value=CFG.ai.sys;ta.onchange=()=>cs('ai.sys',ta.value.trim()||CFG_DEF.ai.sys);
   return[grp('Assistant'),crow('System prompt',null,ta,true),crow('Memory','Past messages sent each time',rng('ai.mem',2,30,2)),crow('Creativity','Temperature',rng('ai.temp',0,1,.1)),crow('AI can change the site','Looks and settings, on this device only',swt('ai.ctl')),crow('Apply AI changes without asking',null,swt('ai.auto')),
