@@ -70,7 +70,7 @@ document.body.append(B);
 function barUI(){const su=SU();dirty=dirty.filter(id=>su[id]);saveD();const n=dirty.length;B.hidden=!(ADM()&&n);$('#sp-n').textContent='🎯 '+n+(n===1?' song':' songs')+' changed'}
 $('#sp-un').onclick=()=>{const x=undo.pop();if(!x){toast('Nothing to undo');return}const u=SU();if(x.prev)u[x.id]=x.prev;else delete u[x.id];set('kemo_sync',JSON.stringify(u));if(TR[cur]&&TR[cur].id===x.id)renderLyrics();barUI();toast('↩ Undone')};
 let dc=0;$('#sp-dis').onclick=()=>{const b=$('#sp-dis');if(!dc){dc=1;b.textContent='Tap again';setTimeout(()=>{dc=0;b.textContent='🗑'},2500);return}dc=0;b.textContent='🗑';const u=SU();dirty.forEach(id=>delete u[id]);set('kemo_sync',JSON.stringify(u));dirty=[];saveD();undo.length=0;renderLyrics();barUI();toast('Unsaved timing discarded')};
-$('#sp-save').onclick=async()=>{const b=$('#sp-save'),su=SU(),ids=dirty.filter(id=>su[id]);if(!ids.length){barUI();return}if(!ghTok()){toast('Add your GitHub token first: Admin → Studio → GitHub setup');return}
+$('#sp-save').onclick=async()=>{const b=$('#sp-save'),su=SU(),ids=dirty.filter(id=>su[id]);if(!ids.length){barUI();return}if(!ghTok()){const k=prompt('GitHub token (ghp_… / github_pat_…) — saved on this device only:');if(!k||!k.trim())return;set('kemo_key_gh',k.trim())}
  await pubRun(ids,b);b.textContent='💾 Save changes';b.disabled=false;barUI()};
 setInterval(()=>{const a=ADM();if(!a&&(!B.hidden||!M.hidden)){B.hidden=true;closeMenu()}else if(a&&B.hidden)barUI()},1500);
 addEventListener('storage',barUI);
