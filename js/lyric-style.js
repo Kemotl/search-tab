@@ -1,8 +1,9 @@
 /* ===== Lyric Studio: neon / liquid-glass / classic, per-song or global ===== */
 (()=>{
-const DEF={st:'neon',col:'auto',hue:190,glow:60,anim:'pulse',bg:'dark',font:'def',wt:700,lh:1.5,al:'auto',io:44,ib:100,as:104,gb:26,gt:16};
+const DEF={st:'neon',col:'auto',hue:190,glow:60,anim:'none',bg:'dark',font:'def',wt:700,lh:1.5,al:'auto',io:44,ib:100,as:104,gb:26,gt:16};
 const FONTSL={def:null,cairo:"'Cairo','Chakra Petch',sans-serif",sys:"system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",mono:"'Courier New',ui-monospace,monospace",serif:"Georgia,'Times New Roman',serif"};
 let G=LS('kemo_lys',{})||{},P=LS('kemo_lyps',{})||{},scope='all';
+if(!get('kemo_ly2')){set('kemo_ly2','1');delete G.anim;set('kemo_lys',JSON.stringify(G));Object.keys(P).forEach(k=>delete P[k].anim);set('kemo_lyps',JSON.stringify(P))}
 const saveG=()=>set('kemo_lys',JSON.stringify(G)),saveP=()=>set('kemo_lyps',JSON.stringify(P));
 const T=()=>TR[cur];
 const eff=t=>Object.assign({},DEF,G,(t&&P[t.id])||{});
@@ -35,9 +36,9 @@ function swatches(){const w=el('div','lysw');w.style.cssText='display:flex;gap:8
 CFGTABS.lyrics=['🎤 Lyrics',()=>{syncs.length=0;const L=[];const t=T();
  const sc=cbtn('',()=>{scope=scope==='all'?'song':'all';up();syncs.forEach(f=>f())});const up=()=>{sc.textContent=scope==='all'?'👥 Changes apply to: ALL songs':'🎵 Changes apply to: THIS song only'+(t?' ('+t.title+')':'')};up();
  L.push(grp('Lyric style'),el('p','cnote','Pick a style, then change anything below. The lyrics behind this window update live. Use "this song only" to give one song its own look.'),sc);
- const pr=el('div','cbtns');pr.append(cbtn('💜 Neon',()=>{put('st','neon');syncs.forEach(f=>f())}),cbtn('🫧 Liquid glass',()=>{put('st','glass');put('anim','shimmer');put('bg','cover');syncs.forEach(f=>f())}),cbtn('▫️ Classic',()=>{put('st','classic');put('anim','none');syncs.forEach(f=>f())}));L.push(pr);
+ const pr=el('div','cbtns');pr.append(cbtn('💜 Neon',()=>{put('st','neon');syncs.forEach(f=>f())}),cbtn('🫧 Liquid glass',()=>{put('st','glass');put('anim','none');put('bg','cover');syncs.forEach(f=>f())}),cbtn('▫️ Classic',()=>{put('st','classic');put('anim','none');syncs.forEach(f=>f())}));L.push(pr);
  L.push(pick('st','Style',[['neon','💜 Neon'],['glass','🫧 Liquid glass'],['classic','▫️ Classic']]),
-  pick('anim','Animation',[['none','None'],['pulse','Glow pulse'],['flicker','Neon flicker'],['breathe','Breathe'],['shimmer','Glass shimmer']],'Fast mode turns animation off'),
+  pick('anim','Animation',[['none','None'],['pulse','Glow pulse'],['flicker','Neon flicker'],['breathe','Breathe'],['shimmer','Glass shimmer']],'Animations use more battery. Off is smoothest'),
   pick('bg','Background',[['dark','Dark'],['cover','Song colours']],'Song colours come from the cover'));
  L.push(grp('Colour'),el('p','cnote','Auto picks the colour from each song’s cover, so every song gets its own glow.'),swatches(),slider('hue','Custom hue',0,360,1,x=>x+'°'),slider('glow','Glow strength',0,150,5,pct));
  L.push(grp('Liquid glass'),slider('gb','Glass blur',0,50,2,x=>x+'px'),slider('gt','Glass brightness',0,40,1,pct));
