@@ -842,3 +842,5 @@ html[data-perf=quality] body.lyrfull #lyrics-text.sync .ln.act{font-size:2.15em}
 .spk.m{opacity:.45}
 html:not(.rm) .spk.pop.l1{animation:spkPop .35s ease-out}
 @keyframes spkPop{50%{transform:scale(calc(var(--sk,1)*1.18))}}
+@media(min-width:761px){body:not(.lyrfull) #lyrics-text.sync .ln{font-size:2em;padding:10px 22px}
+body:not(.lyrfull) #lyrics-box .sync .ln.act{scale:1}}
