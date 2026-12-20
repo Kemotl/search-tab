@@ -14,7 +14,7 @@ function autoHue(t){const c=typeof ART!=='undefined'&&ART[t.id];if(c){const a=hs
 function applyLy(t){t=t||T();const b=$('#lyrics-box');if(!b||!t)return;const s=eff(t),h=s.col==='custom'?s.hue:autoHue(t);
  b.dataset.lys=s.st;b.dataset.bg=s.bg;b.dataset.lya=s.anim;if(s.al==='auto')delete b.dataset.al;else b.dataset.al=s.al;
  const v=(k,x)=>b.style.setProperty(k,x);
- v('--lyc','hsl('+h+' 100% 62%)');v('--lyg',(s.glow/60).toFixed(2));v('--lya',(s.as/100).toFixed(3));v('--lyo',(s.io/100).toFixed(2));v('--lyb',(s.ib/100).toFixed(2));
+ v('--lyc','hsl('+h+' 100% 62%)');document.documentElement.style.setProperty('--spkc','hsl('+autoHue(t)+' 100% 66%)');v('--lyg',(s.glow/60).toFixed(2));v('--lya',(s.as/100).toFixed(3));v('--lyo',(s.io/100).toFixed(2));v('--lyb',(s.ib/100).toFixed(2));
  v('--lyw',s.wt);v('--lyl',s.lh);v('--lygb',s.gb+'px');v('--lygt',(s.gt/100).toFixed(2));
  if(FONTSL[s.font])v('--lyf',FONTSL[s.font]);else b.style.removeProperty('--lyf');
  if(typeof lyGo==='function'&&typeof SY!=='undefined'&&SY)requestAnimationFrame(()=>lyGo(true))}

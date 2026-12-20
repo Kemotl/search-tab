@@ -836,7 +836,7 @@ body.lyrfull[data-x] #lyrics-text .ln.act{}
 html[data-perf=quality] body.lyrfull #lyrics-text.sync .ln.act{font-size:2.15em}}
 .lf-vol{display:flex;align-items:center;gap:6px;flex:0 0 auto;font-size:14px}.lf-vol input{width:90px}
 @media(max-width:760px){.lf-vol input{width:64px}}
-.spk{box-sizing:border-box;width:28px;height:28px;padding:var(--sp,0);fill:currentColor;color:var(--a,#a78bfa);flex:0 0 28px;margin-inline-end:4px;transition:padding .18s ease,opacity .2s;overflow:visible}
+.spk{box-sizing:border-box;width:28px;height:28px;padding:var(--sp,0);fill:currentColor;color:var(--spkc,var(--a,#a78bfa));flex:0 0 28px;margin-inline-end:4px;transition:padding .18s ease,opacity .2s,color .5s;overflow:visible}
 .spk .w1,.spk .w2,.spk .w3{opacity:0;transition:opacity .2s}
 .spk.l1 .w1,.spk.l2 .w2,.spk.l3 .w3{opacity:1}
 .spk.m{opacity:.45}
