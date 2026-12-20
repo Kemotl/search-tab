@@ -105,7 +105,8 @@ $$('.modal').forEach(m=>{const box=m.querySelector('.mbox');if(!box)return;let y
  dk.addEventListener('pointermove',e=>{if(!down)return;tx=rel(e.clientX);const i=idxAt(tx);if(i!==lastIdx){lastIdx=i;try{navigator.vibrate&&CFG.hap&&navigator.vibrate(5)}catch(_){}}},{passive:true});
  dk.addEventListener('touchstart',e=>{e.preventDefault()},{passive:false});dk.addEventListener('touchmove',e=>{e.preventDefault()},{passive:false});dk.addEventListener('contextmenu',e=>e.preventDefault());
  const end=e=>{if(!down)return;down=false;const x=rel(e.clientX),b=bt()[idxAt(x)];dk.classList.remove('press');pill.getBoundingClientRect();if(e.type==='pointerup'&&b){b.click()}setTimeout(()=>{place(false)},0);kick()};
- dk.addEventListener('pointerup',end);dk.addEventListener('pointercancel',end);
+ dk.addEventListener('pointerup',end);dk.addEventListener('pointercancel',end);dk.addEventListener('lostpointercapture',end);
+ const fix=()=>{if(down){down=false;dk.classList.remove('press');cur=null}place(false)};document.addEventListener('visibilitychange',()=>{if(!document.hidden)fix()});addEventListener('pageshow',fix);addEventListener('focus',fix);
 })();
 /* icons init */
 (()=>{$('#x-prev').innerHTML=IC.prev;$('#x-next').innerHTML=IC.next;$('#x-shuf').innerHTML=IC.shuf;playBtn.innerHTML=A.paused?IC.play:IC.pause;$('#mini-p').innerHTML=A.paused?IC.play:IC.pause;repUI();favUI()})();

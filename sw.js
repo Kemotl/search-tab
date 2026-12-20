@@ -1,5 +1,5 @@
 /* Kemo service worker: offline app shell + offline songs (served with Range support). */
-const V='v21',SHELL='kemo-shell-'+V,STATIC='kemo-static',SONGS='kemo-songs',MEDIA='kemo-media',FONTS='kemo-fonts';
+const V='v22',SHELL='kemo-shell-'+V,STATIC='kemo-static',SONGS='kemo-songs',MEDIA='kemo-media',FONTS='kemo-fonts';
 const SHELL_FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','sasd.jpg','car.jpg','lyrics.json','style.css','js/data-tracks.js','js/data-sync.js','js/early.js','js/core.js','js/audio.js','js/tools.js','js/phone-settings.js','js/lyrics-sync.js','js/extras.js','js/features.js','js/lyric-style.js','js/sync-pin.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(MEDIA).then(c=>c.add(new Request('car.mp4',{cache:'reload'}))).catch(()=>{}));e.waitUntil(caches.open(SHELL).then(c=>Promise.all(SHELL_FILES.map(f=>c.add(new Request(f,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('kemo-shell-')&&k!==SHELL).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
