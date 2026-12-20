@@ -836,11 +836,9 @@ body.lyrfull[data-x] #lyrics-text .ln.act{}
 html[data-perf=quality] body.lyrfull #lyrics-text.sync .ln.act{font-size:2.15em}}
 .lf-vol{display:flex;align-items:center;gap:6px;flex:0 0 auto;font-size:14px}.lf-vol input{width:90px}
 @media(max-width:760px){.lf-vol input{width:64px}}
-.spk{width:22px;height:22px;fill:currentColor;color:var(--lyc,var(--a,#a78bfa));transform:scale(var(--sk,1));transition:transform .25s cubic-bezier(.3,1.6,.5,1),color .4s;flex:0 0 auto;filter:drop-shadow(0 0 calc(var(--sk,1)*5px) currentColor)}
+.spk{width:22px;height:22px;fill:currentColor;color:var(--lyc,var(--a,#a78bfa));flex:0 0 22px;margin-inline-end:4px;transition:color .4s,opacity .2s;overflow:visible}
 .spk .w1,.spk .w2,.spk .w3{opacity:0;transition:opacity .2s}
 .spk.l1 .w1,.spk.l2 .w2,.spk.l3 .w3{opacity:1}
 .spk.m{opacity:.45}
-html:not(.rm) .spk.pop.l1{animation:spkPop .35s ease-out}
-@keyframes spkPop{50%{transform:scale(calc(var(--sk,1)*1.18))}}
 @media(min-width:761px){body:not(.lyrfull) #lyrics-text.sync .ln{font-size:2em;padding:10px 22px}
 body:not(.lyrfull) #lyrics-box .sync .ln.act{scale:1}}
