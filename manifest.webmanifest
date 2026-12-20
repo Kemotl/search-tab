@@ -1,6 +1,6 @@
 {
-  "name": "Vibe Arena",
-  "short_name": "Vibe Arena",
+  "name": "Nova",
+  "short_name": "Nova",
   "description": "Search, music with synced lyrics, focus timer.",
   "id": "/",
   "start_url": "/?source=pwa",

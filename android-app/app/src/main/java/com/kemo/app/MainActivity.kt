@@ -76,7 +76,7 @@ class MainActivity : android.app.Activity() {
             startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))); return
         }
         val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-        val id = dm.enqueue(DownloadManager.Request(Uri.parse(u)).setTitle("Vibe Arena update").setMimeType("application/vnd.android.package-archive")
+        val id = dm.enqueue(DownloadManager.Request(Uri.parse(u)).setTitle("Nova update").setMimeType("application/vnd.android.package-archive")
             .setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, "kemo-update.apk")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED))
         Toast.makeText(this, "Downloading update…", Toast.LENGTH_SHORT).show()
@@ -236,7 +236,7 @@ class MainActivity : android.app.Activity() {
         val w = tabs.removeAt(i); w.destroy(); showTab(minOf(i, tabs.size - 1).coerceAtLeast(0))
     }
     private fun tabsDialog() {
-        val names = tabs.mapIndexed { i, w -> (if (i == 0) "🏠 Vibe Arena" else (w.title?.takeIf { it.isNotBlank() } ?: w.url ?: "New tab")) + (if (w === web) "  •" else "") }.toTypedArray()
+        val names = tabs.mapIndexed { i, w -> (if (i == 0) "🏠 Nova" else (w.title?.takeIf { it.isNotBlank() } ?: w.url ?: "New tab")) + (if (w === web) "  •" else "") }.toTypedArray()
         android.app.AlertDialog.Builder(this).setTitle("Tabs").setItems(names) { _, i -> showTab(i) }
             .setPositiveButton("＋ New tab") { _, _ -> newTab("https://search.brave.com") }
             .setNegativeButton("Close this tab") { _, _ -> closeTab(tabs.indexOf(web)) }.setNeutralButton("Cancel", null).show()

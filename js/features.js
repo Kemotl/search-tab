@@ -66,13 +66,13 @@ async function shareWeek(){const D=weekData();if(!D.rows.length){toast('Play som
  const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#150b3a');gr.addColorStop(.6,'#2a0d52');gr.addColorStop(1,'#6a1b6e');g.fillStyle=gr;g.fillRect(0,0,W,H);
  const a=getComputedStyle(document.documentElement).getPropertyValue('--a').trim()||'#8d76ff';
  g.fillStyle=a;g.globalAlpha=.18;g.beginPath();g.arc(W*.85,260,380,0,7);g.fill();g.beginPath();g.arc(120,H*.82,300,0,7);g.fill();g.globalAlpha=1;
- g.fillStyle='#fff';g.font='700 64px sans-serif';g.fillText('My week on',90,230);g.font='700 110px sans-serif';g.fillStyle='#c9f73a';g.fillText('Vibe Arena',90,350);
+ g.fillStyle='#fff';g.font='700 64px sans-serif';g.fillText('My week on',90,230);g.font='700 110px sans-serif';g.fillStyle='#c9f73a';g.fillText('Nova',90,350);
  g.fillStyle='#fff';g.font='500 46px sans-serif';g.fillText(D.total+' plays this week',90,440);
  if(D.artists[0]){g.fillStyle='#bdb7e0';g.font='500 40px sans-serif';g.fillText('Top artist',90,560);g.fillStyle='#fff';g.font='700 84px sans-serif';g.fillText(D.artists[0][0].slice(0,18),90,660)}
  g.fillStyle='#bdb7e0';g.font='500 40px sans-serif';g.fillText('Top songs',90,800);
  D.rows.slice(0,5).forEach((r,i)=>{const y=900+i*150;g.fillStyle='rgba(255,255,255,.08)';g.beginPath();g.roundRect(70,y-70,W-140,120,28);g.fill();g.fillStyle=a;g.font='700 60px sans-serif';g.fillText(i+1,110,y+10);g.fillStyle='#fff';g.font='600 46px sans-serif';g.fillText((r.t.title||'').slice(0,24),190,y-5);g.fillStyle='#bdb7e0';g.font='500 34px sans-serif';g.fillText((r.t.artist||'').slice(0,28)+' · '+r.n+'x',190,y+36)});
  g.fillStyle='rgba(255,255,255,.5)';g.font='500 34px sans-serif';g.fillText('kemo-search.vercel.app',90,H-90);
- cv.toBlob(async b=>{const f=new File([b],'my-week.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'My week on Vibe Arena'});return}}catch(e){if(e&&e.name==='AbortError')return}
+ cv.toBlob(async b=>{const f=new File([b],'my-week.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'My week on Nova'});return}}catch(e){if(e&&e.name==='AbortError')return}
   const u=URL.createObjectURL(b),l=el('a');l.href=u;l.download='my-week.png';l.click();setTimeout(()=>URL.revokeObjectURL(u),3000);toast('📥 Image saved')},'image/png')}
 
 /* ---------- Wi-Fi auto-save favorites ---------- */
