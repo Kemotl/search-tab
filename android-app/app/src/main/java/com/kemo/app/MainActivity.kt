@@ -170,7 +170,7 @@ class MainActivity : android.app.Activity() {
             setGeolocationEnabled(false); allowFileAccess = false; allowContentAccess = false
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             userAgentString = userAgentString.replace("; wv", "")
-            builtInZoomControls = true; displayZoomControls = false
+            if (main) { setSupportZoom(false); builtInZoomControls = false } else { builtInZoomControls = true }; displayZoomControls = false   // app tab: no pinch-zoom (it shifted the layout)
         }
         CookieManager.getInstance().apply { setAcceptCookie(true); setAcceptThirdPartyCookies(w, false) }
         w.setDownloadListener { u, ua, cd, mime, _ ->
