@@ -162,7 +162,7 @@ class MainActivity : android.app.Activity() {
     private val OFFICIAL = "kemo-search.vercel.app"
 
     @SuppressLint("SetJavaScriptEnabled")
-    private fun makeWeb(): WebView {
+    private fun makeWeb(main: Boolean = tabs.isEmpty()): WebView {
         val w = WebView(this)
         w.settings.apply {
             javaScriptEnabled = true; domStorageEnabled = true; mediaPlaybackRequiresUserGesture = false
@@ -197,6 +197,17 @@ class MainActivity : android.app.Activity() {
                 }
             }
             override fun onPageStarted(v: WebView, u: String, f: Bitmap?) { if (v === tabs.firstOrNull()) mainOfficial = Uri.parse(u).host == OFFICIAL; if (v === web) { setChrome(Uri.parse(u).host != OFFICIAL); url.setText(u); AdBlock.blocked.set(0); refreshShield() } }
+            override fun onRenderProcessGone(v: WebView, d: RenderProcessGoneDetail): Boolean {
+                runOnUiThread {
+                    val i = tabs.indexOf(v); if (i < 0) return@runOnUiThread
+                    val shown = v === web
+                    val n = makeWeb(i == 0); tabs[i] = n
+                    if (shown) showTab(i)
+                    try { v.destroy() } catch (_: Exception) {}
+                    n.loadUrl(if (i == 0) HOME else "https://search.brave.com")
+                }
+                return true
+            }
             override fun onPageFinished(v: WebView, u: String) { if (AdBlock.enabled) v.evaluateJavascript(AdBlock.CSS_JS, null) }
         }
         w.webChromeClient = object : WebChromeClient() {
@@ -211,7 +222,7 @@ class MainActivity : android.app.Activity() {
             }
             override fun onPermissionRequest(r: PermissionRequest) { r.deny() }   // no camera/mic for sites
         }
-        if (tabs.isEmpty()) w.addJavascriptInterface(Bridge(), "KemoApp")   // only the app tab gets the bridge
+        if (main) w.addJavascriptInterface(Bridge(), "KemoApp")   // only the app tab gets the bridge
         return w
     }
 
@@ -256,5 +267,6 @@ class MainActivity : android.app.Activity() {
         when { customView != null -> web.webChromeClient?.onHideCustomView(); web.canGoBack() -> web.goBack(); web !== tabs[0] -> closeTab(tabs.indexOf(web)); else -> super.onBackPressed() }
     }
     override fun onDestroy() { try { unregisterReceiver(mediaRx) } catch (_: Exception) {}; stopService(Intent(this, MediaService::class.java)); super.onDestroy() }
+    override fun onResume() { super.onResume(); if (::web.isInitialized && web.url.isNullOrEmpty()) web.loadUrl(HOME) }
     override fun onPause() { super.onPause(); CookieManager.getInstance().flush() }
 }
