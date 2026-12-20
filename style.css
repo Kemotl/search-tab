@@ -834,3 +834,5 @@ html[data-perf=quality] #lyrics-box[data-lys=glass] #lyrics-text .wd{color:rgba(
 @media(min-width:761px){html[data-perf=quality] #lyrics-box .sync .ln.act{font-size:1.12em}
 body.lyrfull[data-x] #lyrics-text .ln.act{}
 html[data-perf=quality] body.lyrfull #lyrics-text.sync .ln.act{font-size:2.15em}}
+.lf-vol{display:flex;align-items:center;gap:6px;flex:0 0 auto;font-size:14px}.lf-vol input{width:90px}
+@media(max-width:760px){.lf-vol input{width:64px}}
