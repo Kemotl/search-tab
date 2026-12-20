@@ -825,3 +825,12 @@ html[data-perf=fast] #lyrics-box[data-lys=glass] .sync .ln::before{box-shadow:in
 #sp-bar{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:9997;display:flex;gap:6px;align-items:center;background:rgba(20,20,26,.95);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:8px 10px;color:#fff;font-size:13px;box-shadow:0 8px 30px #000a}
 #sp-bar button{background:rgba(255,255,255,.1);border:0;color:inherit;border-radius:10px;padding:8px 10px;font:inherit;cursor:pointer}
 #sp-bar .gold{background:var(--a,#f5c542);color:#111;font-weight:700}
+/* strong devices: brighter unsung words on the active line + bigger active line */
+html[data-perf=quality] #lyrics-box[data-lys=neon] #lyrics-text .wd{color:color-mix(in srgb,var(--lyc) 28%,rgba(255,255,255,.86))}
+html[data-perf=quality] #lyrics-box[data-lys=neon] #lyrics-text .ln.act{color:#fff;font-weight:800}
+html[data-perf=quality] #lyrics-box[data-lys=neon] #lyrics-text .wd.on{color:#fff;text-shadow:0 0 2px #fff,0 0 12px var(--lyc),0 0 30px var(--lyc)}
+html[data-perf=quality] #lyrics-box[data-lys=neon] .sync .ln.act{scale:calc(var(--lya,1) + .1)}
+html[data-perf=quality] #lyrics-box[data-lys=glass] #lyrics-text .wd{color:rgba(255,255,255,.92)}
+@media(min-width:761px){html[data-perf=quality] #lyrics-box .sync .ln.act{font-size:1.12em}
+body.lyrfull[data-x] #lyrics-text .ln.act{}
+html[data-perf=quality] body.lyrfull #lyrics-text.sync .ln.act{font-size:2.15em}}
