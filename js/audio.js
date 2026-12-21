@@ -1,7 +1,7 @@
 /* ============ 5. AUDIO ENGINE ============ */
 const TR=window.TRACKS||[];
 const custom=LS('kemo_custom_lyrics',{});TR.forEach(t=>{if(custom[t.id])t.lyrics=custom[t.id]});const TT=LS('kemo_titles',{});TR.forEach(t=>{const o=TT[t.id];if(o){t.title=o.t;t.artist=o.a;t.note=o.n||''}});
-function pubIngest(j,o){PUB={lyrics:j.lyrics||{},sync:j.sync||{},titles:j.titles||{},artists:j.artists||[],tracks:j.tracks||[],pics:j.pics||{}};PUB.tracks.forEach(x=>{if(!TR.some(t=>t.id===x.id)){TR.push({id:x.id,title:x.title,artist:x.artist,src:x.file,lyrics:PUB.lyrics[x.id]||'No lyrics yet'});if(o)o.push(TR[TR.length-1].lyrics)}});TR.forEach((t,i)=>{const nt=PUB.titles[t.id];if(nt&&!TT[t.id]){t.title=nt.t;t.artist=nt.a;t.note=nt.n||''}if(PUB.lyrics[t.id]!==undefined){if(o)o[i]=PUB.lyrics[t.id];if(custom[t.id]===undefined)t.lyrics=PUB.lyrics[t.id]}})}
+function pubIngest(j,o){PUB={lyrics:j.lyrics||{},sync:j.sync||{},titles:j.titles||{},artists:j.artists||[],tracks:j.tracks||[],pics:j.pics||{}};PUB.tracks.forEach(x=>{if(!TR.some(t=>t.id===x.id)){TR.push({id:x.id,title:x.title,artist:x.artist,src:x.file&&(x.file.includes('/')?x.file:'songs/'+x.file),lyrics:PUB.lyrics[x.id]||'No lyrics yet'});if(o)o.push(TR[TR.length-1].lyrics)}});TR.forEach((t,i)=>{const nt=PUB.titles[t.id];if(nt&&!TT[t.id]){t.title=nt.t;t.artist=nt.a;t.note=nt.n||''}if(PUB.lyrics[t.id]!==undefined){if(o)o[i]=PUB.lyrics[t.id];if(custom[t.id]===undefined)t.lyrics=PUB.lyrics[t.id]}})}
 try{const c=localStorage.getItem('kemo_pubc');if(c)pubIngest(JSON.parse(c),null)}catch(e){}
 const IC={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1.6"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.6"/></svg>',
 prev:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="5" width="2.6" height="14" rx="1.2"/><path d="M19.5 6.2v11.6a1 1 0 0 1-1.55.84L9.3 12.84a1 1 0 0 1 0-1.68l8.65-5.8a1 1 0 0 1 1.55.84z"/></svg>',next:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="16.9" y="5" width="2.6" height="14" rx="1.2"/><path d="M4.5 6.2v11.6a1 1 0 0 0 1.55.84l8.65-5.8a1 1 0 0 0 0-1.68L6.05 5.36a1 1 0 0 0-1.55.84z"/></svg>',
@@ -64,7 +64,7 @@ function lstart(){if(!lraf&&SY)lraf=requestAnimationFrame(lloop)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)lstart()});
 function loadTrack(i,playNow){if(!TR.length)return;cur=(i+TR.length)%TR.length;const t=TR[cur];$('#x-title').textContent=t.title;$('#x-artist').textContent=t.artist;noteUI(t);artUI(t);renderLyrics();
  $$('.pi').forEach(p=>{const on=+p.dataset.i===cur;p.classList.toggle('active',on);if(on){const L=$('#x-list');L.scrollTo({top:p.offsetTop-L.clientHeight/2+p.clientHeight/2,behavior:RM?'auto':'smooth'})}});favUI();
- A.src=t.src||`${t.id}.mp3`;A.playbackRate=spd;set('kemo_last',JSON.stringify({i:cur,t:0}));
+ A.src=t.src||`songs/${t.id}.mp3`;A.playbackRate=spd;set('kemo_last',JSON.stringify({i:cur,t:0}));
  if(playNow)doPlay();
  if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,album:'XEMOX Audio Engine',artwork:[{src:ART[t.id]?'covers/'+t.id+'.jpg':'sasd.jpg',sizes:ART[t.id]?'240x240':'512x512',type:'image/jpeg'}]})}
 function doPlay(){if(SY&&innerWidth<=760&&!lyNoAuto&&document.body.dataset.tab==='music'){document.body.classList.add('lyrfull');lyAuto=true}initAnalyser();ac1?.state==='suspended'&&ac1.resume();A.play().then(()=>playBtn.innerHTML=IC.pause).catch(()=>toast('Tap play to start the audio'))}
@@ -111,7 +111,7 @@ A.addEventListener('timeupdate',()=>{const t=A.currentTime,d=A.duration;if(!d||!
 A.addEventListener('ended',()=>{pAcc=0;pDone=false});A.addEventListener('play',()=>favRender());A.addEventListener('pause',()=>favRender());
 /* ===== offline songs ===== */
 const OFFC='kemo-songs',CANOFF='caches' in window&&window.isSecureContext;let OFFSET=new Set(),offBusy=false,offStop=false;
-const offUrl=t=>new URL(t.src||`${t.id}.mp3`,location.href).href,isOff=t=>OFFSET.has(offUrl(t));
+const offUrl=t=>new URL(t.src||`songs/${t.id}.mp3`,location.href).href,isOff=t=>OFFSET.has(offUrl(t));
 function offUI(){const t=TR[cur],b=$('#x-off');if(!b)return;if(!CANOFF){b.hidden=true;$('#off-all').hidden=true;return}
  {const u0=t&&offUrl(t),act=!!(u0&&typeof offAct!=='undefined'&&offAct.has(u0));b.classList.toggle('busy',act);if(act){b.textContent=Math.round(offAct.get(u0)*100)+'%'}else{const sv=t&&isOff(t);b.classList.toggle('saved',!!sv);b.textContent=sv?'✓':'☁';b.title=sv?'Saved offline (tap to remove)':'Save this song for offline'}}
  $('#off-clr').hidden=!OFFSET.size;try{if(FA==='__dl'&&!TR.some(isOff)){FA='';set('kemo_art','');renderList()}if(typeof barRender==='function')barRender()}catch(e){}$$('#x-list .pi').forEach(d=>{const tt=TR[+d.dataset.i];d.classList.toggle('noff',!!tt&&!isOff(tt))});document.body.classList.toggle('offline',!navigator.onLine)}

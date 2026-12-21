@@ -9,7 +9,7 @@ function bgApply(){if(!BGV[CFG.bg])CFG.bg='video';root.dataset.bg='video';const 
 function pmLabels(){const b=$$('#pm-modes button');b[0].textContent='Focus '+PM.focus;b[1].textContent='Break '+PM.short;b[2].textContent='Long '+PM.long;b[3].textContent='Custom '+PM.custom}
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 async function autoSync(i){
- const t=TR[i],L=t.lyrics.split('\n'),r=await fetch(t.src||t.id+'.mp3');if(!r.ok)throw new Error('Cannot load '+t.id+'.mp3');
+ const t=TR[i],L=t.lyrics.split('\n'),r=await fetch(t.src||'songs/'+t.id+'.mp3');if(!r.ok)throw new Error('Cannot load '+t.id+'.mp3');
  const buf=await new OfflineAudioContext(1,1,16000).decodeAudioData(await r.arrayBuffer()),hop=400,H=hop/16000;
  const [mid,tot]=await Promise.all([bandOf(buf,300,3400),bandOf(buf,0,0)]),pm=powOf(mid,hop),pt=powOf(tot,hop),n=Math.min(pm.length,pt.length);
  const sm=new Float32Array(n),rt=new Float32Array(n);for(let k=0;k<n;k++){sm[k]=Math.sqrt(pm[k]);rt[k]=pm[k]/(pt[k]+1e-12)}

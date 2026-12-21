@@ -37,7 +37,7 @@ $('#as-go').onclick=async()=>{const fs=[...$('#as-file').files],a=$('#as-artist'
  if(!fs.length){toast('Choose mp3 files');return}if(!ghTok()){toast('Add your GitHub token first (GitHub setup).');return}
  const ln=[...document.querySelectorAll('#as-list .as-n')],la=[...document.querySelectorAll('#as-list .as-a')],ok=ln.length===fs.length;const ns=fs.map((f,i)=>((ok?ln[i].value:'').trim())||asNm(f)||('Song '+(i+1))),as=fs.map((f,i)=>((ok?la[i].value:'').trim())||a);
  b.disabled=true;
- try{let id0=Math.max(0,...TR.map(t=>+t.id||0),...PUB.tracks.map(t=>+t.id||0));const items=fs.map((f,i)=>({f,n:ns[i],a:as[i],id:id0+i+1,file:(id0+i+1)+'.mp3'}));
+ try{let id0=Math.max(0,...TR.map(t=>+t.id||0),...PUB.tracks.map(t=>+t.id||0));const items=fs.map((f,i)=>({f,n:ns[i],a:as[i],id:id0+i+1,file:'songs/'+(id0+i+1)+'.mp3'}));
   const br='main';st.textContent='⏳ Preparing…';
   const ref=await ghj(await ghx('GET','git/ref/heads/'+br)),head=ref.object.sha,hc=await ghj(await ghx('GET','git/commits/'+head));
   const entries=new Array(items.length);let done=0,nx=0;st.textContent='⏳ Uploading 0/'+items.length+'…';
