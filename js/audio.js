@@ -72,6 +72,15 @@ function doPlay(){if(SY&&innerWidth<=760&&!lyNoAuto&&document.body.dataset.tab==
 function next(auto){if(auto&&window.__sleepSong){window.__sleepDone&&window.__sleepDone();return}if(rep==='one'&&auto){A.currentTime=0;doPlay();return}const P=pool();let n;if(shuffle&&P.length>1){do n=P[rnd(P.length)|0];while(n===cur)}else{const k=P.indexOf(cur);n=k<0?P[0]:P[(k+1)%P.length];if(auto&&rep==='off'&&!shuffle&&k>=0&&k===P.length-1){playBtn.innerHTML=IC.play;return}}hist.push(cur);loadTrack(n,true)}
 function prev(){if(A.currentTime>3){A.currentTime=0;return}if(shuffle&&hist.length)loadTrack(hist.pop(),true);else{const P=pool(),k=P.indexOf(cur);loadTrack(k<0?P[0]:P[(k-1+P.length)%P.length],true)}}
 playBtn.onclick=toggle;$('#x-next').onclick=()=>next(false);$('#x-prev').onclick=prev;A.onended=()=>next(true);
+/* crossfade: last XF seconds of a song blend into the next one (set kemo_xf to 0 to turn off) */
+let xfBusy=0,xfOld=null,xfTm=0;const XF=()=>{const v=+(get('kemo_xf')??4);return v>0?Math.min(v,8):0};
+function xfEnd(restore,tv){clearInterval(xfTm);xfTm=0;xfBusy=0;if(xfOld){try{xfOld.pause();xfOld.removeAttribute('src');xfOld.load()}catch(e){}xfOld=null}if(restore&&tv!=null)A.volume=tv}
+A.addEventListener('timeupdate',()=>{const x=XF();if(!x||xfBusy||A.paused||!A.duration||!isFinite(A.duration)||A.duration<x*3||window.__sleepSong||rep==='one')return;const left=(A.duration-A.currentTime)/(A.playbackRate||1);if(left>x||left<.3)return;
+ const P=pool();if(P.length<2)return;if(!shuffle&&rep==='off'&&P.indexOf(cur)===P.length-1)return;
+ const tv=A.volume,from=cur;xfBusy=1;const o=new Audio(A.currentSrc||A.src);o.volume=tv;o.playbackRate=A.playbackRate;o.currentTime=A.currentTime;xfOld=o;o.play().catch(()=>{});
+ A.volume=0;next(true);if(cur===from){xfEnd(1,tv);return}
+ const t0=Date.now(),ms=x*1000;xfTm=setInterval(()=>{const f=Math.min(1,(Date.now()-t0)/ms);try{A.volume=tv*f;if(xfOld)xfOld.volume=tv*(1-f)}catch(e){}if(f>=1||o.ended)xfEnd(1,tv)},80)});
+A.addEventListener('pause',()=>{if(xfBusy)xfEnd(1,+(get('kemo_vol')??1))});
 A.onerror=()=>{if(A.src)toast(`Can't load ${TR[cur]?.id}.mp3 — is it uploaded to GitHub?`)};
 A.addEventListener('pause',()=>{playBtn.innerHTML=IC.play;$('#player').classList.remove('playing');lyricFrame()});A.addEventListener('play',()=>{playBtn.innerHTML=IC.pause;$('#player').classList.add('playing');lstart()});
 $('#x-shuf').onclick=()=>{shuffle=!shuffle;set('kemo_shuf',shuffle?'1':'0');shufUI();toast(shuffle?'Shuffle on':'Shuffle off')};
